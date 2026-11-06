@@ -1,0 +1,39 @@
+Vamos do comecinho: criar a conta de um professor no Saber+.
+
+Só o professor faz cadastro. As crianças entram pela sala, sem e-mail e sem senha de verdade.
+
+Primeiro, o nome completo.
+
+Depois o e-mail. É por ele que você entra e recupera a senha se esquecer.
+
+E a senha, com pelo menos 8 caracteres.
+
+Agora é só criar a conta.
+
+Conta criada — e o Saber+ já entra direto, sem pedir a senha outra vez.
+
+A primeira tela mostra os três passos para começar: criar a sala, criar a atividade e passar o acesso.
+
+Agora a parte que todo mundo precisa um dia: esqueci minha senha.
+
+Na tela de entrar, clique no link embaixo do campo da senha.
+
+Digite o e-mail da conta e peça o link.
+
+Pronto: o Saber+ manda um e-mail com um link que vale por 1 hora.
+
+Por segurança, a tela mostra a mesma mensagem mesmo se o e-mail não existir.
+
+No e-mail, o professor clica no botão e cai nesta tela.
+
+Aqui ele escolhe a senha nova e repete para confirmar.
+
+Senha trocada! O link antigo deixa de funcionar na hora, então ninguém reaproveita.
+
+E agora é só entrar com a senha nova.
+
+Entrou. Conta recuperada sem precisar chamar ninguém para ajudar.
+
+(No site publicado, o link chega no e-mail cadastrado.)
+
+Resumindo: o professor cria a conta com e-mail e senha, e recupera sozinho se esquecer.

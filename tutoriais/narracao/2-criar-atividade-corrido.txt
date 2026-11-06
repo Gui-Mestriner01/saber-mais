@@ -1,0 +1,31 @@
+Agora vamos criar uma atividade para a turma responder.
+
+Esta é a tela de criar atividade. Comece escolhendo para qual turma ela vai.
+
+Agora escolha o tipo de atividade. O Saber+ tem vários — quiz, ligar, ordenar, pintura e outros.
+
+Vamos fazer um Quiz, que é o mais usado: pergunta com alternativas.
+
+Entramos no editor. Comece dando um nome para a atividade.
+
+Escolha o tipo da primeira pergunta.
+
+Escreva o enunciado, ou seja, a pergunta.
+
+Agora as alternativas. Pode usar duas, três ou quatro.
+
+Atenção a este passo: é preciso marcar qual é a resposta certa.
+
+Do lado direito dá para ajustar o tempo e os pontos da pergunta.
+
+Quer mais perguntas? É só clicar em adicionar e repetir.
+
+Antes de salvar, role até o fim: aqui você escolhe o prazo para entregar.
+
+Pode deixar Sem prazo, ou dar 1 dia, 3 dias, 1 semana — o que combinar com a turma.
+
+Depois do prazo a atividade fecha sozinha e aparece como encerrada para os alunos.
+
+Agora é só clicar em salvar. A atividade já vai para a turma.
+
+Pronto — a atividade está publicada e os alunos já conseguem ver no celular deles.

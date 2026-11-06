@@ -33,7 +33,7 @@ if (!celular) {
   await pg.waitForTimeout(2200);
   await v.festa();
 
-  await v.diz('Escolha a turma e, no tipo de atividade, clique em <b>Pintura</b>.');
+  await v.diz('Escolha a turma e, no tipo de atividade, clique em <b>Pintar cenário</b>.');
   const turma = pg.locator('select').first();
   const ops = await turma.locator('option').allInnerTexts();
   await turma.selectOption({ index: ops.findIndex(o => o.includes('Turma Teste')) });

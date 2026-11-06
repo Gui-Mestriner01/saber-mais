@@ -1,0 +1,29 @@
+Os alunos responderam. Agora vamos ver o resultado da turma.
+
+Esta é a tela de Relatórios. Cada cartão é uma atividade que você publicou.
+
+O cartão já responde a pergunta do dia a dia: quantos fizeram e quantos faltam.
+
+Mais embaixo tem os gráficos, que mostram o desempenho geral das suas turmas.
+
+Para olhar uma atividade de perto, clique em Ver relatório.
+
+Aqui o sistema mostra item por item: qual pergunta a turma acertou e qual deu trabalho.
+
+Essa é a parte mais útil: se todo mundo errou a mesma pergunta, o assunto precisa ser revisto.
+
+Agora troque para a aba Por aluno.
+
+Cada criança aparece com a nota e o tempo que levou para responder.
+
+E, logo abaixo, a lista Ainda não fizeram — com o nome de quem você precisa cobrar.
+
+Clicando no nome, você abre a resposta dela.
+
+Nas atividades automáticas, como o quiz, a nota já vem pronta.
+
+Mas você pode mudar a nota e escrever um comentário para o aluno.
+
+Nas atividades de pintura aparece a imagem do aluno, com botão para ampliar e baixar.
+
+É assim que você acompanha a turma: tudo registrado, sem precisar corrigir no papel.

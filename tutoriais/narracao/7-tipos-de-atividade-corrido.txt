@@ -1,0 +1,23 @@
+O Saber+ não tem só quiz. Vamos ver todos os tipos de atividade e para que serve cada um.
+
+Todos ficam nesta tela. Primeiro escolha a turma, depois o tipo.
+
+Quiz — perguntas com alternativas. Dentro dele também cabem verdadeiro ou falso e puzzle.
+
+Resposta aberta aparece marcada como Em breve: a tela do aluno ainda está sendo feita, então ela nem deixa escolher.
+
+Ligar correspondentes — duas colunas para o aluno conectar. Ótimo para animal e foto, palavra e desenho.
+
+Pintar cenário — você sobe um desenho e a criança pinta na tela, com pincel e borracha.
+
+Colocar em ordem — o aluno arruma os itens na sequência certa. Bom para fases de uma história.
+
+Jogo da memória — virar as cartas e achar os pares. As crianças pedem para repetir.
+
+Separar em grupos — cada item vai para a caixa dele. Serve para classificar qualquer coisa.
+
+Escolhido o tipo, é só clicar em continuar e montar a atividade no editor.
+
+Quase todos corrigem sozinhos. Só a pintura precisa do seu olhar.
+
+Dica: misture os tipos. A turma cansa menos e você enxerga melhor quem aprendeu.
