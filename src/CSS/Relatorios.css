@@ -1397,3 +1397,16 @@ body.modo-escuro-prof .rel-media.media { color: var(--amarelo); }
 body.modo-escuro-prof .rel-faltam-bloco { background: rgba(245, 129, 42, .12); border-color: #8A4A18; }
 body.modo-escuro-prof .rel-faltam-bloco li { border-color: #8A4A18; }
 body.modo-escuro-prof .rel-todos-bloco { background: rgba(61, 170, 92, .12); color: #7DD3A0; }
+
+/* Resposta aberta: o que o aluno escreveu em cada pergunta (08/11/2026) */
+.aberta-revisao { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.aberta-revisao li {
+  background: var(--superficie-2);
+  border-radius: var(--r-sm);
+  padding: 12px 16px;
+  color: var(--tinta);
+  line-height: 1.55;
+}
+.aberta-revisao strong { display: block; margin-bottom: 4px; font-size: 14px; }
+.aberta-revisao p { margin: 0; font-size: 15px; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aberta-revisao p.vazia { font-style: italic; opacity: .7; }

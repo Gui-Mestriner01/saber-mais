@@ -42,6 +42,7 @@ const CriarOrdenar = lazy(() => import('./pages/CriarOrdenar'));
 const CriarMemoria = lazy(() => import('./pages/CriarMemoria'));
 const CriarGrupos = lazy(() => import('./pages/CriarGrupos'));
 const OrdenarAluno = lazy(() => import('./pages/OrdenarAluno'));
+const RespostaAbertaAluno = lazy(() => import('./pages/RespostaAbertaAluno'));
 const MemoriaAluno = lazy(() => import('./pages/MemoriaAluno'));
 const GruposAluno = lazy(() => import('./pages/GruposAluno'));
 import './CSS/ordem.js';          // todas as folhas das telas, antes das globais
@@ -152,6 +153,7 @@ function RotasAnimadas() {
           <Route path="/professor/criar-memoria" element={<CriarMemoria />} />
           <Route path="/professor/criar-grupos" element={<CriarGrupos />} />
           <Route path="/aluno/ordenar/:id" element={<OrdenarAluno />} />
+          <Route path="/aluno/resposta-aberta/:id" element={<RespostaAbertaAluno />} />
           <Route path="/aluno/memoria/:id" element={<MemoriaAluno />} />
           <Route path="/aluno/grupos/:id" element={<GruposAluno />} />
         

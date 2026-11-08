@@ -127,6 +127,17 @@ function RevisaoAtividade() {
 
         {dados.imagem && <img className="revisao-pintura" src={dados.imagem} alt="A pintura que você enviou" />}
 
+        {dados.escritas && (
+          <ol className="aberta-revisao">
+            {dados.escritas.map((r, i) => (
+              <li key={i}>
+                <strong>{i + 1}. {r.pergunta}</strong>
+                {r.texto ? <p>{r.texto}</p> : <p className="vazia">Você deixou em branco.</p>}
+              </li>
+            ))}
+          </ol>
+        )}
+
         {itens.length > 0 && (
           <div className="resultado-correcao">
             <CorrecaoLista itens={itens} />

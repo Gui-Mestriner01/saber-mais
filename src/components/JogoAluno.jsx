@@ -154,17 +154,20 @@ export function ResultadoAtividade({ estrelas, pontos, titulo, subtitulo, voltar
     <div className="resultado-cartao">
       <h2>{titulo}</h2>
 
-      <div className="resultado-estrelas" aria-label={`${estrelas} de 3 estrelas`}>
-        {[1, 2, 3].map(n => (
-          <Star
-            key={n}
-            size={46}
-            strokeWidth={1.8}
-            className={`resultado-estrela ${n <= estrelas ? 'acesa' : ''}`}
-            fill={n <= estrelas ? 'currentColor' : 'none'}
-          />
-        ))}
-      </div>
+      {/* Sem estrelas quando ainda não tem nota (resposta aberta espera o professor) */}
+      {estrelas !== null && estrelas !== undefined && (
+        <div className="resultado-estrelas" aria-label={`${estrelas} de 3 estrelas`}>
+          {[1, 2, 3].map(n => (
+            <Star
+              key={n}
+              size={46}
+              strokeWidth={1.8}
+              className={`resultado-estrela ${n <= estrelas ? 'acesa' : ''}`}
+              fill={n <= estrelas ? 'currentColor' : 'none'}
+            />
+          ))}
+        </div>
+      )}
 
       <p className="resultado-pontos">+{pontos}</p>
       <p className="resultado-sub">{subtitulo}</p>

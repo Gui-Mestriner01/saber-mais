@@ -806,6 +806,19 @@ function corrigirResposta(atividade, resposta = {}) {
       return { armazenar, pontos, resultado: armazenar };
     }
 
+    case 'resposta_aberta': {
+      // Sem gabarito: guarda o texto de cada pergunta (limpo e com limite) e o
+      // professor corrige depois no relatório. Participação vale 50 pontos.
+      const perguntas = Array.isArray(c.perguntas) ? c.perguntas : [];
+      const enviadas = Array.isArray(resposta.respostas) ? resposta.respostas : [];
+      const respostas = perguntas.map((p, i) => ({
+        pergunta: String(p?.texto ?? `Pergunta ${i + 1}`),
+        texto: String(enviadas[i] ?? '').trim().slice(0, 1000),
+      }));
+      const pontos = 50;
+      return { armazenar: { respostas }, pontos, resultado: { pontos } };
+    }
+
     default: {
       // Resposta aberta e afins: vai para o professor corrigir. Participação vale 50.
       const pontos = 50;
@@ -2322,6 +2335,8 @@ app.get('/aluno/atividade/:id/revisao', autenticarAluno, (req, res) => {
           // Pintura: o desenho que o aluno mandou
           imagem: atv.tipo === 'pintura' ? (armazenado.url_pintura || null) : null,
           memoria: atv.tipo === 'memoria' ? { tentativas: armazenado.tentativas, estrelas: armazenado.estrelas } : null,
+          // Resposta aberta: o que o aluno escreveu em cada pergunta
+          escritas: atv.tipo === 'resposta_aberta' && Array.isArray(armazenado.respostas) ? armazenado.respostas : null,
         });
       }
     );

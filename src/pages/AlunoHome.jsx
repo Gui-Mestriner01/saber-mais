@@ -420,6 +420,7 @@ function AlunoHome() {
               atv.tipo === 'ordenar' ? `/aluno/ordenar/${atv.id}` :
               atv.tipo === 'memoria' ? `/aluno/memoria/${atv.id}` :
               atv.tipo === 'grupos'  ? `/aluno/grupos/${atv.id}` :
+              atv.tipo === 'resposta_aberta' ? `/aluno/resposta-aberta/${atv.id}` :
               `/aluno/atividade/${atv.id}`,
               { state: { atividade: atv, nomeAluno, sala, alunoId } }
             )}

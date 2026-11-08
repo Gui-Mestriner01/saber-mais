@@ -15,12 +15,10 @@ import { API } from '../api';
    segue existindo para quem for editar uma delas. */
 const tiposAtividade = [
   { id: 'quiz',            Icone: ListChecks,  nome: 'Quiz',                  desc: 'Múltipla escolha, verdadeiro ou falso e puzzle' },
-  /* "Em breve" (06/11/2026): o editor existe, mas a tela em que o aluno
-     escreve a resposta ainda não. Antes a professora escolhia, preenchia
-     tudo e só no fim lia que não dava para salvar. Agora o cartão já avisa
-     e nem deixa escolher. Quando a tela do aluno ficar pronta, é só tirar
-     o emBreve daqui. */
-  { id: 'resposta_aberta', Icone: PenLine,     nome: 'Resposta aberta',       desc: 'O aluno digita a resposta', emBreve: true },
+  /* Resposta aberta liberada em 08/11/2026, com a tela do aluno pronta.
+     O campo emBreve continua funcionando para um tipo novo que ainda não
+     tenha a tela do aluno: o cartão avisa e não deixa escolher. */
+  { id: 'resposta_aberta', Icone: PenLine,     nome: 'Resposta aberta',       desc: 'O aluno escreve a resposta' },
   { id: 'ligar',           Icone: Link2,       nome: 'Ligar correspondentes', desc: 'Conectar as duas colunas' },
   { id: 'pintar',          Icone: Palette,     nome: 'Pintar cenário',        desc: 'O aluno pinta os elementos da cena' },
   { id: 'ordenar',         Icone: ArrowDownUp, nome: 'Colocar em ordem',      desc: 'Arrumar os itens na sequência certa' },

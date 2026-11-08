@@ -1,20 +1,15 @@
 import { useState, useRef } from 'react';
 import { Plus, Trash2, ImagePlus, RefreshCw, ArrowUp, ArrowDown } from 'lucide-react';
 import EditorAtividade, { usarConteudoInicial } from '../components/EditorAtividade';
+import { API } from '../api';
 
 /* ==========================================================================
    EDITOR — RESPOSTA ABERTA
 
-   ⚠️ Esta é a única atividade que ainda não tem a tela do aluno. O professor
-   monta as perguntas aqui, mas quem for responder cairia na tela do quiz,
-   que espera alternativas — por isso o salvar está travado de propósito.
-
-   Até a tela do aluno existir, é melhor avisar na cara do que deixar o botão
-   dizer "salvo com sucesso" sem salvar nada, que era o que acontecia antes.
-
-   Quando a tela do aluno ficar pronta, basta trocar o `validar` e o
-   `montarConteudo` abaixo — o resto já está no formato do servidor
-   (tipo 'resposta_aberta', conteudo = { perguntas: [{ texto, imagem }] }).
+   O professor escreve as perguntas (com imagem, se quiser) e o aluno responde
+   com as próprias palavras em RespostaAbertaAluno. A correção é à mão, no
+   relatório. Liberada para as turmas em 08/11/2026, quando a tela do aluno
+   ficou pronta. Formato guardado: { perguntas: [{ texto, imagem }] }.
    ========================================================================== */
 
 let contador = 0;
@@ -56,12 +51,51 @@ function CriarRespostaAberta() {
     mudar(i, { arquivo: file, previa: URL.createObjectURL(file) });
   };
 
-  const validar = () =>
-    'A resposta aberta ainda não está liberada para a turma: falta a tela em que o aluno escreve. Por enquanto use outro tipo de atividade.';
+  const validar = () => {
+    if (perguntas.length === 0) return 'Coloque pelo menos uma pergunta.';
+    const vazia = perguntas.findIndex(p => !p.texto.trim());
+    if (vazia >= 0) return `A pergunta ${vazia + 1} está em branco.`;
+    return null;
+  };
 
-  const montarConteudo = () => ({
-    perguntas: perguntas.map(p => ({ texto: p.texto.trim(), imagem: null })),
-  });
+  /* As imagens novas sobem antes, uma a uma (mesmo caminho do V/F); a que já
+     estava salva (edição ou cópia da biblioteca) continua com o mesmo link. */
+  const aoSalvar = async (titulo, salaId, extras) => {
+    const cracha = { Authorization: `Bearer ${localStorage.getItem('token')}` };
+
+    const prontas = [];
+    for (const p of perguntas) {
+      let imagem = p.arquivo ? null : (p.previa && !p.previa.startsWith('blob:') ? p.previa : null);
+      if (p.arquivo) {
+        const envelope = new FormData();
+        envelope.append('imagem', p.arquivo);
+        const envio = await fetch(`${API}/professor/pintura/upload`, { method: 'POST', headers: cracha, body: envelope });
+        const dados = await envio.json();
+        if (!envio.ok) throw new Error(dados.erro || 'Não consegui enviar uma das imagens.');
+        imagem = dados.url;
+      }
+      prontas.push({ texto: p.texto.trim(), imagem });
+    }
+
+    const conteudo = { perguntas: prontas };
+    const cabecalho = { ...cracha, 'Content-Type': 'application/json' };
+    const res = extras.editandoId
+      ? await fetch(`${API}/professor/atividade/${extras.editandoId}`, {
+          method: 'PUT',
+          headers: cabecalho,
+          body: JSON.stringify({ titulo, conteudo, publica: extras.publica, tema: extras.tema, tempo_limite: extras.tempoLimite }),
+        })
+      : await fetch(`${API}/professor/atividade`, {
+          method: 'POST',
+          headers: cabecalho,
+          body: JSON.stringify({
+            titulo, tipo: 'resposta_aberta', sala_id: salaId, conteudo,
+            tempo_limite: extras.tempoLimite, publica: extras.publica, tema: extras.tema, origem_id: extras.origemId,
+          }),
+        });
+    const dados = await res.json();
+    if (!res.ok) throw new Error(dados.erro || 'Não consegui salvar.');
+  };
 
   return (
     <EditorAtividade
@@ -69,16 +103,9 @@ function CriarRespostaAberta() {
       nomeTipo="Resposta aberta"
       explicacao="O aluno escreve a resposta com as próprias palavras e você corrige depois, uma por uma."
       validar={validar}
-      montarConteudo={montarConteudo}
-      rodapeExtra="Ainda em construção: dá para montar as perguntas, mas não para enviar à turma."
+      aoSalvar={aoSalvar}
     >
       <section className="editor-cartao">
-        <p className="editor-aviso">
-          <strong>Esta atividade ainda está em construção.</strong> Falta a tela em que o aluno
-          escreve a resposta, então ela não pode ser enviada para a turma. Você já pode montar as
-          perguntas aqui para ver como fica.
-        </p>
-
         <h2>Perguntas</h2>
         <p className="editor-dica">
           {perguntas.length === 1 ? '1 pergunta' : `${perguntas.length} perguntas`} · a correção é feita por você, à mão.

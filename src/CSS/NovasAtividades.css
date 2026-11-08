@@ -1268,3 +1268,51 @@ body.a11y-sem-animacao .resultado-estrela { animation: none !important; }
 .prazo-resumo strong { font-weight: 900; }
 
 body.modo-escuro-prof .prazo-resumo { background: rgba(26, 111, 196, .14); }
+
+/* ---------- Resposta aberta (aluno) — 08/11/2026 ---------- */
+.aberta-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.aberta-item {
+  background: var(--superficie);
+  border: 2px solid var(--borda);
+  border-radius: var(--r);
+  box-shadow: var(--sombra);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color .2s ease;
+}
+.aberta-item.feita { border-color: var(--verde); }
+.aberta-pergunta { display: flex; gap: 10px; align-items: flex-start; font-weight: 800; font-size: 1.08rem; line-height: 1.4; }
+.aberta-numero {
+  flex: 0 0 auto;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--azul); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .95rem;
+}
+.aberta-imagem { max-width: 100%; max-height: 260px; object-fit: contain; border-radius: var(--r); align-self: center; }
+.aberta-campo {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 110px;
+  resize: vertical;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  padding: 12px 14px;
+  border: 1.5px solid var(--borda-forte);
+  border-radius: var(--r);
+  background: var(--superficie);
+  color: inherit;
+}
+.aberta-campo:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px var(--azul-lavado); }
+.aberta-contador { align-self: flex-end; font-size: .82rem; font-weight: 700; color: var(--tinta-media); }
+.aberta-dica { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; color: var(--tinta-media); font-weight: 700; font-size: .92rem; }
+
+/* respostas escritas, na revisão do aluno e no relatório do professor */
+.aberta-revisao { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.aberta-revisao li { border: 1px solid var(--borda); border-radius: var(--r); padding: 12px 14px; background: var(--superficie); }
+.aberta-revisao strong { display: block; margin-bottom: 4px; }
+.aberta-revisao p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aberta-revisao p.vazia { color: var(--tinta-media); font-style: italic; }

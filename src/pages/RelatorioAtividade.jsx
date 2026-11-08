@@ -804,6 +804,19 @@ function CartaoAluno({ resposta, atividade, perguntas, aberto, onAbrir, onSalvo 
       return <img className="resposta-imagem" src={r.url || r.imagem} alt="Resposta do aluno" />;
     }
     if (r.texto) return <p className="resposta-texto">{r.texto}</p>;
+    // Resposta aberta: uma resposta escrita por pergunta
+    if (Array.isArray(r.respostas) && r.respostas.every(x => x && typeof x === 'object' && 'texto' in x)) {
+      return (
+        <ol className="aberta-revisao">
+          {r.respostas.map((x, i) => (
+            <li key={i}>
+              <strong>{i + 1}. {x.pergunta}</strong>
+              {x.texto ? <p>{x.texto}</p> : <p className="vazia">Deixou em branco.</p>}
+            </li>
+          ))}
+        </ol>
+      );
+    }
     // Jogo da memória: não tem certo ou errado, tem quantas tentativas
     if (typeof r.tentativas === 'number') {
       return (
