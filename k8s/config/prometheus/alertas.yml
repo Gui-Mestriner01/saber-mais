@@ -1,0 +1,44 @@
+# Regras de alerta do Prometheus (aparecem em http://localhost:9090/alerts).
+# Os mesmos alertas existem no Grafana, que é quem ENVIA a notificação.
+groups:
+  - name: saber-mais
+    rules:
+      - alert: SaberMaisFora
+        expr: sum(up{job="saber-mais"}) < 1 or absent(up{job="saber-mais"})
+        for: 1m
+        labels: { severidade: critica }
+        annotations:
+          summary: "Saber+ fora do ar"
+          description: "O Prometheus não consegue ler /metrics da aplicação há 1 minuto."
+
+      - alert: BancoFora
+        expr: min(sabermais_db_up) < 1
+        for: 1m
+        labels: { severidade: critica }
+        annotations:
+          summary: "MySQL não responde"
+          description: "A aplicação não consegue fazer SELECT 1 no banco."
+
+      - alert: TaxaDeErroAlta
+        expr: |
+          sum(rate(http_requests_total{job="saber-mais",status=~"5.."}[5m]))
+            / clamp_min(sum(rate(http_requests_total{job="saber-mais"}[5m])), 0.001) > 0.05
+        for: 2m
+        labels: { severidade: alta }
+        annotations:
+          summary: "Mais de 5% dos pedidos com erro 5xx"
+
+      - alert: LatenciaAlta
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="saber-mais"}[5m]))) > 1
+        for: 5m
+        labels: { severidade: media }
+        annotations:
+          summary: "p95 do tempo de resposta acima de 1 segundo"
+
+      - alert: MemoriaAlta
+        expr: max(process_resident_memory_bytes{job="saber-mais"}) > 400 * 1024 * 1024
+        for: 5m
+        labels: { severidade: media }
+        annotations:
+          summary: "Processo Node usando mais de 400 MB de RAM"

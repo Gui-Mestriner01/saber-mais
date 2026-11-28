@@ -1,0 +1,35 @@
+# Recebe os alertas do Grafana e mostra no log:
+#   kubectl -n saber-mais logs -f deploy/alert-receiver
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-receiver
+  labels: { app: alert-receiver }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: alert-receiver }
+  template:
+    metadata:
+      labels: { app: alert-receiver }
+    spec:
+      containers:
+        - name: echo
+          image: mendhak/http-https-echo:34
+          env:
+            - { name: HTTP_PORT, value: "8080" }
+          ports:
+            - containerPort: 8080
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-receiver
+spec:
+  selector: { app: alert-receiver }
+  ports:
+    - port: 8080
+      targetPort: 8080

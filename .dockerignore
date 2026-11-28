@@ -1,0 +1,20 @@
+node_modules
+backend/node_modules
+dist
+.git
+.github
+.env
+.env.*
+backend/.env
+backend/.env.*
+backend/uploads
+backend/backups
+tutoriais
+infra
+k8s
+docs
+*.md
+*.log
+Claude outputs
+_to_delete
+scripts

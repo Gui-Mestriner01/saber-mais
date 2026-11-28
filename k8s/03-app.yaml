@@ -1,0 +1,92 @@
+# Saber+ (site + API + Socket.io) — 2 réplicas atrás de um Service
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sabermais-uploads
+spec:
+  accessModes: ["ReadWriteOnce"]   # cluster de 1 nó (Docker Desktop): as 2 réplicas ficam no mesmo nó
+  resources:
+    requests: { storage: 1Gi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: saber-mais
+  labels: { app: saber-mais }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }   # atualiza sem derrubar o site
+  selector:
+    matchLabels: { app: saber-mais }
+  template:
+    metadata:
+      labels: { app: saber-mais }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3001"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000        # usuário "node" da imagem
+        fsGroup: 1000
+      initContainers:
+        # Espera o MySQL aceitar conexões: as migrações do server.js rodam na subida
+        - name: espera-mysql
+          image: saber-mais
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "until nc -z mysql 3306; do echo 'aguardando o MySQL...'; sleep 3; done"]
+      containers:
+        - name: app
+          image: saber-mais
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 3001 }
+          envFrom:
+            - configMapRef: { name: sabermais-config }
+          env:
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: sabermais-segredos, key: MYSQL_USER } }
+            - name: DB_PASS
+              valueFrom: { secretKeyRef: { name: sabermais-segredos, key: MYSQL_PASSWORD } }
+            - name: DB_NAME
+              valueFrom: { secretKeyRef: { name: sabermais-segredos, key: MYSQL_DATABASE } }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: sabermais-segredos, key: JWT_SECRET } }
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 3
+            failureThreshold: 20
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          volumeMounts:
+            - { name: uploads, mountPath: /app/backend/uploads }
+      volumes:
+        - name: uploads
+          persistentVolumeClaim: { claimName: sabermais-uploads }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: saber-mais
+  labels: { app: saber-mais }
+spec:
+  type: NodePort
+  selector: { app: saber-mais }
+  sessionAffinity: ClientIP      # Socket.io: o mesmo aluno sempre na mesma réplica
+  ports:
+    - name: http
+      port: 3001
+      targetPort: http
+      nodePort: 30001            # http://localhost:30001

@@ -1,0 +1,22 @@
+# Para onde o Grafana manda os alertas.
+# Padrão: webhook para o container "alert-receiver" (veja com: docker compose logs -f alert-receiver).
+# Para mandar no Discord: troque o "type" para discord e coloque a URL do webhook do canal em ALERTA_WEBHOOK_URL.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: Equipe Saber+
+    receivers:
+      - uid: webhook-sabermais
+        type: webhook
+        disableResolveMessage: false
+        settings:
+          url: ${ALERTA_WEBHOOK_URL}
+          httpMethod: POST
+
+policies:
+  - orgId: 1
+    receiver: Equipe Saber+
+    group_by: ["grafana_folder", "alertname"]
+    group_wait: 10s
+    group_interval: 1m
+    repeat_interval: 1h

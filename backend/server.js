@@ -140,6 +140,12 @@ const io = new Server(server, {
 // trataria todo mundo como um único visitante.
 app.set('trust proxy', 1);
 
+/* Métricas para o Prometheus (/metrics) e rotas de saúde (/healthz, /readyz)
+   usadas pelo Docker e pelo Kubernetes. Fica antes de tudo para medir
+   todos os pedidos e para não passar pelo limite de tentativas. */
+const { ligarMetricas } = require('./metricas');
+ligarMetricas(app, io);
+
 /* Compacta tudo que sai (gzip/brotli). O JS e o CSS do site caem para menos
    de um terço do tamanho — é o que mais pesa no celular com internet fraca. */
 app.use(compression());

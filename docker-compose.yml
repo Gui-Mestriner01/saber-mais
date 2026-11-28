@@ -1,0 +1,163 @@
+# ==========================================================================
+# Saber+ — stack completa com Docker Compose
+#
+#   docker compose up -d --build
+#
+#   Saber+ ........ http://localhost:3001   (admin@sabermais.local / Saber@2026)
+#   Prometheus .... http://localhost:9090
+#   Grafana ....... http://localhost:3000   (admin / admin, ou o do .env)
+#   cAdvisor ...... http://localhost:8080
+#   Alertas ....... docker compose logs -f alert-receiver
+# ==========================================================================
+name: saber-mais
+
+services:
+  # ---------------- APLICAÇÃO ----------------
+  app:
+    build: .
+    image: saber-mais:1.0
+    container_name: sabermais-app
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      MODO_LOCAL: "1"            # imagens ficam no volume (sem Cloudinary) e sem HTTPS forçado
+      DB_HOST: mysql
+      DB_USER: ${MYSQL_USER:-sabermais}
+      DB_PASS: ${MYSQL_PASSWORD:-sabermais_senha}
+      DB_NAME: ${MYSQL_DATABASE:-sabermais}
+      JWT_SECRET: ${JWT_SECRET:-troque-esta-frase-por-uma-bem-longa}
+      FRONTEND_URL: http://localhost:3001
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+    volumes:
+      - uploads:/app/backend/uploads
+      - backups:/app/backend/backups
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [app, monitoramento]
+
+  # ---------------- BANCO ----------------
+  mysql:
+    image: mysql:8.4
+    container_name: sabermais-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_senha}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-sabermais}
+      MYSQL_USER: ${MYSQL_USER:-sabermais}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-sabermais_senha}
+      TZ: America/Sao_Paulo
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3307:3306"              # 3307 para não brigar com um MySQL instalado no Windows
+    volumes:
+      - mysql-dados:/var/lib/mysql
+      - ./infra/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks: [app]
+
+  # ---------------- MONITORAMENTO ----------------
+  mysqld-exporter:
+    image: prom/mysqld-exporter:v0.15.1
+    container_name: sabermais-mysqld-exporter
+    restart: unless-stopped
+    command:
+      - --mysqld.address=mysql:3306
+      - --mysqld.username=exporter
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: exporter_senha
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [app, monitoramento]
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: sabermais-cadvisor
+    restart: unless-stopped
+    privileged: true
+    command: ["--docker_only=true", "--housekeeping_interval=10s"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks: [monitoramento]
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: sabermais-node-exporter
+    restart: unless-stopped
+    networks: [monitoramento]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: sabermais-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/alertas.yml:/etc/prometheus/alertas.yml:ro
+      - prometheus-dados:/prometheus
+    depends_on: [app, cadvisor, mysqld-exporter]
+    networks: [monitoramento]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: sabermais-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_UNIFIED_ALERTING_ENABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/saber-mais.json
+      ALERTA_WEBHOOK_URL: ${ALERTA_WEBHOOK_URL:-http://alert-receiver:8080/grafana}
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-dados:/var/lib/grafana
+    depends_on: [prometheus]
+    networks: [monitoramento]
+
+  # Recebe os alertas do Grafana e mostra no log (prova de que o alerta foi enviado).
+  # Para receber no Discord/Telegram/e-mail, é só trocar o ponto de contato no Grafana.
+  alert-receiver:
+    image: mendhak/http-https-echo:34
+    container_name: sabermais-alert-receiver
+    restart: unless-stopped
+    environment:
+      HTTP_PORT: 8080
+      LOG_IGNORE_PATH: /healthz
+    networks: [monitoramento]
+
+networks:
+  app:
+  monitoramento:
+
+volumes:
+  mysql-dados:
+  uploads:
+  backups:
+  prometheus-dados:
+  grafana-dados:

@@ -1,0 +1,273 @@
+apiVersion: 1
+groups:
+- orgId: 1
+  name: saber-mais
+  folder: Saber+
+  interval: 30s
+  rules:
+  - uid: sm-app-fora
+    title: Saber+ fora do ar
+    condition: C
+    for: 1m
+    noDataState: Alerting
+    execErrState: Error
+    annotations:
+      summary: Nenhuma réplica do Saber+ respondendo /metrics.
+      __dashboardUid__: saber-mais
+    labels:
+      severidade: critica
+      servico: saber-mais
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum(up{job="saber-mais"}) or vector(0)
+        instant: true
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+  - uid: sm-banco-fora
+    title: MySQL não responde
+    condition: C
+    for: 1m
+    noDataState: Alerting
+    execErrState: Error
+    annotations:
+      summary: A aplicação não consegue falar com o banco.
+      __dashboardUid__: saber-mais
+    labels:
+      severidade: critica
+      servico: saber-mais
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: min(sabermais_db_up) or vector(0)
+        instant: true
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+  - uid: sm-erros-5xx
+    title: Taxa de erro 5xx alta
+    condition: C
+    for: 2m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: Mais de 5% dos pedidos terminaram em erro 5xx.
+      __dashboardUid__: saber-mais
+    labels:
+      severidade: alta
+      servico: saber-mais
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: (sum(rate(http_requests_total{job="saber-mais",status=~"5.."}[5m]))
+          or vector(0)) / clamp_min(sum(rate(http_requests_total{job="saber-mais"}[5m])),
+          0.001)
+        instant: true
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0.05
+  - uid: sm-latencia
+    title: Latência p95 alta
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: p95 do tempo de resposta acima de 1 segundo.
+      __dashboardUid__: saber-mais
+    labels:
+      severidade: media
+      servico: saber-mais
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="saber-mais"}[5m])))
+        instant: true
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 1
+  - uid: sm-memoria
+    title: Memória alta no Node
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: Processo Node passou de 400 MB de RAM.
+      __dashboardUid__: saber-mais
+    labels:
+      severidade: media
+      servico: saber-mais
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: max(process_resident_memory_bytes{job="saber-mais"})
+        instant: true
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 419430400
+  - uid: sm-cpu-container
+    title: CPU alta em container
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: Algum container está usando mais de 80% de um núcleo.
+      __dashboardUid__: saber-mais
+    labels:
+      severidade: media
+      servico: saber-mais
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: max(sum by (name, pod) (rate(container_cpu_usage_seconds_total{image!=""}[2m])))
+        instant: true
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0.8
