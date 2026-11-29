@@ -108,7 +108,7 @@ A cada `push`, o workflow `.github/workflows/devops.yml`:
 
 ## Prints da entrega (pasta `docs/prints/`)
 
-Tirados no Windows 11 + Docker Desktop (Kubernetes kubeadm, 1 nó) em 28/11/2026.
+Trabalho de Guilherme Mestriner e Gabriel Wataru Waki. Tirados no Windows 11 + Docker Desktop (Kubernetes kubeadm, 1 nó) em 28/11/2026.
 
 | # | Print | O que mostra |
 |---|---|---|
@@ -129,6 +129,8 @@ Tirados no Windows 11 + Docker Desktop (Kubernetes kubeadm, 1 nó) em 28/11/2026
 | 14 | ![](prints/14-k8s-grafana-dashboard.png) | Painel do Grafana rodando **dentro do Kubernetes** |
 | 15 | ![](prints/15-k8s-prometheus-targets.png) | Prometheus no k8s descobrindo pods e cAdvisor do kubelet |
 | 16 | ![](prints/16-k8s-grafana-alertas.png) | Alertas no Grafana do k8s |
+| 17 | ![](prints/17-github-actions-pipeline.png) | Pipeline do GitHub Actions verde (valida, imagem, deploy-k8s) |
+| 18 | ![](prints/18-github-actions-deploy-k8s.png) | Etapas do deploy automático num cluster kind |
 
 > Observação: no Docker Desktop do Windows o cAdvisor do compose só enxerga os grupos
 > `/docker` (todos os containers) e `/kubepods` — por isso o painel mostra esses dois no compose
