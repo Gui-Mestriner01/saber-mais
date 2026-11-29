@@ -5,7 +5,7 @@
 #
 #   Saber+ ........ http://localhost:3001   (admin@sabermais.local / Saber@2026)
 #   Prometheus .... http://localhost:9090
-#   Grafana ....... http://localhost:3000   (admin / admin, ou o do .env)
+#   Grafana ....... http://localhost:3300   (admin / admin, ou o do .env)
 #   cAdvisor ...... http://localhost:8080
 #   Alertas ....... docker compose logs -f alert-receiver
 # ==========================================================================
@@ -87,7 +87,8 @@ services:
     container_name: sabermais-cadvisor
     restart: unless-stopped
     privileged: true
-    command: ["--docker_only=true", "--housekeeping_interval=10s"]
+    cgroup: host               # sem isso, no Docker Desktop (cgroup v2) ele só enxerga a si mesmo
+    command: ["--docker_only=false", "--housekeeping_interval=10s", "--store_container_labels=false"]
     ports:
       - "8080:8080"
     volumes:
@@ -125,7 +126,7 @@ services:
     container_name: sabermais-grafana
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${GRAFANA_PORT:-3300}:3000"   # 3300 no PC (a 3000 costuma estar ocupada por apps de dev)
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}

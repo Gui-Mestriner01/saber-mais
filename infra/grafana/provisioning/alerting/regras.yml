@@ -13,7 +13,6 @@ groups:
     execErrState: Error
     annotations:
       summary: Nenhuma réplica do Saber+ respondendo /metrics.
-      __dashboardUid__: saber-mais
     labels:
       severidade: critica
       servico: saber-mais
@@ -57,7 +56,6 @@ groups:
     execErrState: Error
     annotations:
       summary: A aplicação não consegue falar com o banco.
-      __dashboardUid__: saber-mais
     labels:
       severidade: critica
       servico: saber-mais
@@ -101,7 +99,6 @@ groups:
     execErrState: Error
     annotations:
       summary: Mais de 5% dos pedidos terminaram em erro 5xx.
-      __dashboardUid__: saber-mais
     labels:
       severidade: alta
       servico: saber-mais
@@ -147,7 +144,6 @@ groups:
     execErrState: Error
     annotations:
       summary: p95 do tempo de resposta acima de 1 segundo.
-      __dashboardUid__: saber-mais
     labels:
       severidade: media
       servico: saber-mais
@@ -191,7 +187,6 @@ groups:
     execErrState: Error
     annotations:
       summary: Processo Node passou de 400 MB de RAM.
-      __dashboardUid__: saber-mais
     labels:
       severidade: media
       servico: saber-mais
@@ -235,7 +230,6 @@ groups:
     execErrState: Error
     annotations:
       summary: Algum container está usando mais de 80% de um núcleo.
-      __dashboardUid__: saber-mais
     labels:
       severidade: media
       servico: saber-mais
@@ -247,7 +241,7 @@ groups:
       datasourceUid: prometheus
       model:
         refId: A
-        expr: max(sum by (name, pod) (rate(container_cpu_usage_seconds_total{image!=""}[2m])))
+        expr: max(sum by (name, pod) (rate(container_cpu_usage_seconds_total{id!="/"}[2m])))
         instant: true
         intervalMs: 1000
         maxDataPoints: 43200

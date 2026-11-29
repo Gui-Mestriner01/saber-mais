@@ -80,10 +80,17 @@ P.append(serie("Pedidos em andamento", [alvo('sum(http_requests_in_flight)', "em
 y += 8
 
 P.append(linha("Containers (cAdvisor)", y)); y += 1
-C = 'image!="",container!="POD"'
-P.append(serie("CPU por container", [alvo(f'sum by (name, pod) (rate(container_cpu_usage_seconds_total{{{C}}}[1m]))', "{{name}}{{pod}}")], 0, y, w=8, unidade="percentunit"))
-P.append(serie("Memória por container", [alvo(f'sum by (name, pod) (container_memory_working_set_bytes{{{C}}})', "{{name}}{{pod}}")], 8, y, w=8, unidade="bytes"))
-P.append(serie("Rede (recebido/s)", [alvo('sum by (name, pod) (rate(container_network_receive_bytes_total{image!=""}[1m]))', "{{name}}{{pod}}")], 16, y, w=8, unidade="Bps"))
+C = 'id!="/",container!="POD"'
+# Kubernetes: um valor por pod. Docker Compose (Docker Desktop): o cAdvisor só enxerga os grupos
+# "/docker" (todos os containers do compose) e "/kubepods" (todo o cluster).
+SEL_POD = 'pod!="",container!="POD"'
+SEL_GRUPO = 'id=~"/docker|/kubepods/kubepods"'
+def cad(metrica, rate=True):
+    f = (lambda sel: "rate(" + metrica + "{" + sel + "}[1m])") if rate else (lambda sel: metrica + "{" + sel + "}")
+    return "sum by (pod) (" + f(SEL_POD) + ") or sum by (id) (" + f(SEL_GRUPO) + ")"
+P.append(serie("CPU por container / pod", [alvo(cad("container_cpu_usage_seconds_total"), "{{pod}}{{id}}")], 0, y, w=8, unidade="percentunit"))
+P.append(serie("Memória por container / pod", [alvo(cad("container_memory_working_set_bytes", False), "{{pod}}{{id}}")], 8, y, w=8, unidade="bytes"))
+P.append(serie("Rede recebida por pod", [alvo(cad("container_network_receive_bytes_total"), "{{pod}}{{id}}")], 16, y, w=8, unidade="Bps"))
 y += 8
 
 P.append(linha("MySQL (mysqld-exporter)", y)); y += 1

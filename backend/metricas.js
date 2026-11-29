@@ -155,11 +155,15 @@ function middlewareHttp(req, res, next) {
   if (req.path === '/metrics') return next();
   pedidosEmAndamento.inc();
   const parar = duracaoHttp.startTimer();
+  // 'close' também cobre pedidos que o navegador cancelou (sem 'finish')
+  let contado = false;
+  const terminou = () => { if (!contado) { contado = true; pedidosEmAndamento.dec(); } };
+  res.on('close', terminou);
   res.on('finish', () => {
     const rotulos = { method: req.method, route: nomeDaRota(req), status: String(res.statusCode) };
     pedidosHttp.inc(rotulos);
     parar(rotulos);
-    pedidosEmAndamento.dec();
+    terminou();
 
     // contadores de negócio pelo caminho, sem mexer nas rotas
     const rota = rotulos.route;

@@ -64,7 +64,7 @@ docker compose ps               # tudo "healthy"/"running"
 |---|---|
 | Saber+ | http://localhost:3001 — `professor@sabermais.local` / `Saber@2026` |
 | Prometheus | http://localhost:9090 (Status → Targets) |
-| Grafana | http://localhost:3000 — `admin` / `admin` |
+| Grafana | http://localhost:3300 — `admin` / `admin` (a 3000 costuma estar ocupada) |
 | cAdvisor | http://localhost:8080 |
 
 Gerar movimento no painel: `.\scripts\gerar-trafego.ps1`
@@ -106,13 +106,30 @@ A cada `push`, o workflow `.github/workflows/devops.yml`:
 
 ---
 
-## Prints para a entrega (checklist)
+## Prints da entrega (pasta `docs/prints/`)
 
-1. **Grafana** – painel *Saber+ — Produção* com dados (rode o `gerar-trafego.ps1` antes)
-2. **Grafana** – Alerting → Alert rules mostrando os 6 alertas (um em *Firing* depois do `testar-alerta.ps1`)
-3. **Alerta enviado** – log do `alert-receiver` com o JSON que o Grafana mandou
-4. **Prometheus** – Status → Targets com tudo *UP*
-5. **Kubernetes** – `kubectl get nodes -o wide` e `kubectl -n saber-mais get all,pvc`
-6. **Deployment** – `kubectl -n saber-mais describe deploy saber-mais` (ou a aba Containers/Kubernetes do Docker Desktop)
-7. **GitHub Actions** – execução verde do workflow *DevOps - build, deploy e monitoramento*
-8. **Docker Compose** – `docker compose ps` com os containers rodando
+Tirados no Windows 11 + Docker Desktop (Kubernetes kubeadm, 1 nó) em 28/11/2026.
+
+| # | Print | O que mostra |
+|---|---|---|
+| 01 | ![](prints/01-grafana-dashboard.png) | Painel **Saber+ — Produção** (Docker Compose) com tráfego |
+| 02 | ![](prints/02-grafana-regras-de-alerta.png) | As 6 regras de alerta provisionadas no Grafana |
+| 03 | ![](prints/03-grafana-alerta-disparado.png) | Alertas **disparando** com o MySQL derrubado de propósito |
+| 03b | ![](prints/03b-grafana-dashboard-banco-fora.png) | Painel mostrando o banco **FORA** |
+| 04 | ![](prints/04-grafana-ponto-de-contato.png) | Ponto de contato (webhook) |
+| 05 | ![](prints/05-alerta-recebido-webhook.png) | O alerta **chegando** no webhook (`alert-receiver`) |
+| 06 | ![](prints/06-prometheus-targets.png) | Prometheus coletando app, MySQL, cAdvisor, node, Grafana |
+| 07 | ![](prints/07-prometheus-alertas-disparados.png) | Regras do Prometheus disparando |
+| 08 | ![](prints/08-app-metrics.png) | `/metrics` da aplicação (prom-client) |
+| 09 | ![](prints/09-docker-compose-ps.png) | `docker compose ps` |
+| 10 | ![](prints/10-k8s-cluster-nos.png) | Cluster Kubernetes (`kubectl get nodes`) |
+| 11 | ![](prints/11-k8s-recursos.png) | Tudo do namespace `saber-mais` (pods, services, deployments, PVCs...) |
+| 12 | ![](prints/12-k8s-pods.png) | Pods rodando (2 réplicas do Saber+) |
+| 13 | ![](prints/13-k8s-deployment.png) | `kubectl describe deployment saber-mais` |
+| 14 | ![](prints/14-k8s-grafana-dashboard.png) | Painel do Grafana rodando **dentro do Kubernetes** |
+| 15 | ![](prints/15-k8s-prometheus-targets.png) | Prometheus no k8s descobrindo pods e cAdvisor do kubelet |
+| 16 | ![](prints/16-k8s-grafana-alertas.png) | Alertas no Grafana do k8s |
+
+> Observação: no Docker Desktop do Windows o cAdvisor do compose só enxerga os grupos
+> `/docker` (todos os containers) e `/kubepods` — por isso o painel mostra esses dois no compose
+> e **um valor por pod** quando roda no Kubernetes (cAdvisor do kubelet).
