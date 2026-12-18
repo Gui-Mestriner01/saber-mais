@@ -38,6 +38,7 @@ const SalaAoVivoAluno = lazy(() => import('./pages/SalaAoVivoAluno'));
 const SalaAoVivoProfessor = lazy(() => import('./pages/SalaAoVivoProfessor'));
 const ConquistasProfessor = lazy(() => import('./pages/ConquistasProfessor'));
 const Ajuda = lazy(() => import('./pages/Ajuda'));
+const Legal = lazy(() => import('./pages/Legal'));
 const CriarOrdenar = lazy(() => import('./pages/CriarOrdenar'));
 const CriarMemoria = lazy(() => import('./pages/CriarMemoria'));
 const CriarGrupos = lazy(() => import('./pages/CriarGrupos'));
@@ -115,6 +116,8 @@ function RotasAnimadas() {
       <Suspense fallback={<div className="carregando-tela" />}>
         <Routes location={mostrada}>
           <Route path="/" element={<Home />} />
+          <Route path="/privacidade" element={<Legal tipo="privacidade" />} />
+          <Route path="/termos" element={<Legal tipo="termos" />} />
           <Route path="/login/professor" element={<LoginProfessor />} />
           <Route path="/cadastro/professor" element={<CadastroProfessor />} />
           <Route path="/esqueci-senha" element={<RecuperarSenha />} />

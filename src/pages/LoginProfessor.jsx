@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { AtSign, Lock } from 'lucide-react';
 
 const CLIENTE_GOOGLE = '17269757270-gk04h1b82ljnu5ep0fdnctn7gru3aca1.apps.googleusercontent.com';
 import '../CSS/Login.css';
+import '../CSS/Legal.css';
 import FundoAnimado from '../components/FundoAnimado';
 import { API } from '../api';
 
@@ -155,6 +156,12 @@ function LoginProfessor() {
           />
             </GoogleOAuthProvider>
           </div>
+
+          <p className="legal-aviso-google">
+            Ao entrar com o Google pela primeira vez, você aceita os{' '}
+            <Link to="/termos" target="_blank" rel="noopener">Termos de uso</Link> e a{' '}
+            <Link to="/privacidade" target="_blank" rel="noopener">Política de privacidade</Link>.
+          </p>
 
           <p className="cadastro-link">
             Não tem login? <span onClick={() => navigate('/cadastro/professor')}>Cadastrar-se &gt;</span>

@@ -1010,10 +1010,15 @@ app.post('/cadastro/professor', authLimiter, async (req, res) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(email)) return res.status(400).json({ erro: 'E-mail inválido.' });
 
+  // LGPD (18/12/2026): a conta só é criada com o aceite dos Termos e da Política
+  if (req.body.aceitou_termos !== true) {
+    return res.status(400).json({ erro: 'Para criar a conta, aceite os Termos de uso e a Política de privacidade.' });
+  }
+
   try {
     const senhaCriptografada = await bcrypt.hash(senha, 12);
     // O professor entra aprovado direto: não existe mais fila de aprovação do admin.
-    const sql = `INSERT INTO usuario (nome, email, senha, tipo_usuario, status) VALUES (?, ?, ?, 'professor', 'aprovado')`;
+    const sql = `INSERT INTO usuario (nome, email, senha, tipo_usuario, status, termos_aceitos_em) VALUES (?, ?, ?, 'professor', 'aprovado', NOW())`;
 
     db.query(sql, [nome, email.toLowerCase(), senhaCriptografada], (err, result) => {
       if (err) {
@@ -1132,7 +1137,7 @@ app.post('/login/google', authLimiter, async (req, res) => {
         const senhaAutomatica = Math.random().toString(36).slice(-10) + "Google!";
         const senhaCriptografada = await bcrypt.hash(senhaAutomatica, 12);
         
-        const sqlInsert = `INSERT INTO usuario (nome, email, senha, tipo_usuario, status) VALUES (?, ?, ?, 'professor', 'aprovado')`;
+        const sqlInsert = `INSERT INTO usuario (nome, email, senha, tipo_usuario, status, termos_aceitos_em) VALUES (?, ?, ?, 'professor', 'aprovado', NOW())`;
         
         db.query(sqlInsert, [nome, emailLower, senhaCriptografada], (errInsert, resultInsert) => {
           if (errInsert) {
@@ -3329,7 +3334,7 @@ db.query(`SHOW COLUMNS FROM resposta_aluno LIKE 'duracao_s'`, (err, colunas) => 
    no log, bem visível, para o problema aparecer no deploy e não na aula.
    ========================================================================== */
 const COLUNAS_ESPERADAS = {
-  usuario: ['id', 'nome', 'email', 'senha', 'tipo_usuario', 'status', 'telefone', 'instituicao', 'materia', 'foto_url'],
+  usuario: ['id', 'nome', 'email', 'senha', 'tipo_usuario', 'status', 'telefone', 'instituicao', 'materia', 'foto_url', 'termos_aceitos_em'],
   sala: ['id', 'nome', 'serie', 'materia', 'codigo', 'senha_emojis', 'tema_senha', 'professor_id', 'tipo_sala', 'expires_at', 'status'],
   aluno_sala: ['id', 'nome_aluno', 'sala_id', 'entrou_em', 'pin', 'pontos'],
   atividade: ['id', 'titulo', 'tipo', 'sala_id', 'professor_id', 'conteudo', 'tempo_limite', 'criado_em', 'publica', 'origem_id', 'tema'],
@@ -3381,6 +3386,18 @@ db.query(`CREATE TABLE IF NOT EXISTS recuperacao_senha (
 )`, (e) => { if (e) console.error('Não consegui criar a tabela recuperacao_senha:', e.message); });
 
 /* Foto de perfil do professor (endereço no Cloudinary). Vazio = iniciais. */
+/* Data em que o professor aceitou os Termos de uso e a Política de privacidade
+   (18/12/2026). Fica vazia para quem se cadastrou antes de existirem. */
+db.query(`SHOW COLUMNS FROM usuario LIKE 'termos_aceitos_em'`, (err, colunas) => {
+  if (err) return console.error('Não consegui conferir a coluna usuario.termos_aceitos_em:', err.message);
+  if (colunas.length === 0) {
+    db.query(`ALTER TABLE usuario ADD COLUMN termos_aceitos_em DATETIME NULL`, (e) => {
+      if (e) console.error('Não consegui criar a coluna usuario.termos_aceitos_em:', e.message);
+      else console.log('✅ Coluna usuario.termos_aceitos_em criada.');
+    });
+  }
+});
+
 db.query(`SHOW COLUMNS FROM usuario LIKE 'foto_url'`, (err, colunas) => {
   if (err) return console.error('Não consegui conferir a coluna usuario.foto_url:', err.message);
   if (colunas.length === 0) {

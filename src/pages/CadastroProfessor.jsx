@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { UserRound, AtSign, Lock } from 'lucide-react';
 import '../CSS/Cadastro.css';
+import '../CSS/Legal.css';
 import FundoAnimado from '../components/FundoAnimado';
 import { API } from '../api';
 
@@ -11,6 +12,7 @@ export default function CadastroProfessor() {
   const [erro, setErro]       = useState('');
   const [sucesso, setSucesso] = useState('');
   const [loading, setLoading] = useState(false);
+  const [aceitou, setAceitou] = useState(false);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -29,6 +31,11 @@ export default function CadastroProfessor() {
       return;
     }
 
+    if (!aceitou) {
+      setErro('Para criar a conta, aceite os Termos de uso e a Política de privacidade.');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -39,6 +46,7 @@ export default function CadastroProfessor() {
           nome:  form.nome,
           email: form.email,
           senha: form.senha,
+          aceitou_termos: true,
         }),
       });
 
@@ -111,6 +119,14 @@ export default function CadastroProfessor() {
               <span className="input-icon"><Lock size={18} strokeWidth={1.75} /></span>
               <input name="confirmarSenha" type="password" value={form.confirmarSenha} onChange={handleChange} required placeholder="Repita sua senha" />
             </div>
+
+            <label className="legal-aceite">
+              <input type="checkbox" checked={aceitou} onChange={e => setAceitou(e.target.checked)} />
+              <span>
+                Li e aceito os <Link to="/termos" target="_blank" rel="noopener">Termos de uso</Link> e a{' '}
+                <Link to="/privacidade" target="_blank" rel="noopener">Política de privacidade</Link>.
+              </span>
+            </label>
 
             <button type="submit" className="btn-cadastrar-professor" disabled={loading}>
               {loading ? 'Cadastrando...' : 'CRIAR CONTA →'}

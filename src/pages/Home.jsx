@@ -1,7 +1,8 @@
 import { useState, useLayoutEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { aplicarTemaAluno } from '../temaAluno';
 import '../CSS/Home.css';
+import '../CSS/Legal.css';
 import BotaoInstalar from '../components/BotaoInstalar';
 import FundoAnimado from '../components/FundoAnimado';
 
@@ -78,6 +79,10 @@ function Home() {
         </div>
 
         <BotaoInstalar />
+
+        <p className="legal-rodape">
+          <Link to="/privacidade">Política de privacidade</Link><span>·</span><Link to="/termos">Termos de uso</Link>
+        </p>
       </div>
     </div>
   );
