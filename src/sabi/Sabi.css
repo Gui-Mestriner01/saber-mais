@@ -1,0 +1,118 @@
+/* ==========================================================================
+   SABI — o ajudante no canto da tela (25/12/2026)
+   Fica à ESQUERDA embaixo; o botão de acessibilidade fica à direita.
+   ========================================================================== */
+.sabi { position: fixed; left: 20px; bottom: 20px; z-index: 9990; font-family: 'Nunito', sans-serif; }
+
+.sabi-botao {
+  width: 64px; height: 64px; padding: 0; border-radius: 50%;
+  border: 3px solid #fff; background: #FFE9CF; cursor: pointer; overflow: hidden;
+  box-shadow: 0 6px 18px rgba(143, 83, 39, .35);
+  display: grid; place-items: center;
+  transition: transform .2s ease;
+}
+.sabi-botao img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.sabi-botao:hover { transform: translateY(-2px) scale(1.04); }
+.sabi-botao:focus-visible { outline: 3px solid #F5812A; outline-offset: 3px; }
+.sabi-botao.chamando { animation: sabi-pulo 1.6s ease-in-out 2; }
+@keyframes sabi-pulo { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-8px); } 55% { transform: translateY(0); } }
+
+/* Balão de boas-vindas */
+.sabi-balao {
+  position: absolute; left: 0; bottom: 78px; width: min(320px, calc(100vw - 40px));
+  background: #fff; color: #17324F; border: 2px solid #F5C08A; border-radius: 18px 18px 18px 4px;
+  padding: 14px 16px 12px; box-shadow: 0 12px 30px rgba(23, 50, 79, .18);
+  animation: sabi-surgir .25s ease-out;
+}
+.sabi-balao p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; font-weight: 700; }
+.sabi-balao-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.sabi-balao-acoes button {
+  min-height: 40px; padding: 8px 14px; border-radius: 12px; cursor: pointer;
+  font: 900 14px 'Nunito', sans-serif; background: #1A6FC4; color: #fff; border: 2px solid #1A6FC4;
+}
+.sabi-balao-acoes .sabi-link { background: transparent; color: #1A6FC4; }
+@keyframes sabi-surgir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Painel de conversa */
+.sabi-painel {
+  position: absolute; left: 0; bottom: 78px;
+  width: 380px; max-width: calc(100vw - 40px); height: min(560px, calc(100vh - 120px));
+  display: flex; flex-direction: column;
+  background: #FFFDF9; border-radius: 22px; overflow: hidden;
+  border: 2px solid #F2D6B4; box-shadow: 0 18px 50px rgba(23, 50, 79, .25);
+  animation: sabi-surgir .2s ease-out;
+}
+.sabi-topo {
+  display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px;
+  background: linear-gradient(135deg, #F5812A, #E9AE68); color: #fff;
+}
+.sabi-topo img { border-radius: 50%; background: #FFE9CF; border: 2px solid #fff; object-fit: cover; }
+.sabi-topo div { flex: 1; min-width: 0; }
+.sabi-topo h2 { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.1; }
+.sabi-topo span { font-size: 12.5px; font-weight: 700; opacity: .95; }
+.sabi-icone {
+  width: 40px; height: 40px; border-radius: 12px; border: none; cursor: pointer;
+  background: rgba(255, 255, 255, .22); color: #fff; display: grid; place-items: center;
+}
+.sabi-icone:hover { background: rgba(255, 255, 255, .35); }
+.sabi-icone:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+
+.sabi-conversa { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.sabi-msg { display: flex; gap: 8px; align-items: flex-end; max-width: 92%; }
+.sabi-msg img { border-radius: 50%; background: #FFE9CF; flex: none; object-fit: cover; }
+.sabi-msg-texto { background: #fff; border: 1.5px solid #EADBC8; border-radius: 16px 16px 16px 4px; padding: 10px 12px; }
+.sabi-msg-texto p { margin: 0; font-size: 14.5px; line-height: 1.5; color: #17324F; font-weight: 600; }
+.sabi-msg.da-pessoa { align-self: flex-end; }
+.sabi-msg.da-pessoa .sabi-msg-texto { background: #1A6FC4; border-color: #1A6FC4; border-radius: 16px 16px 4px 16px; }
+.sabi-msg.da-pessoa .sabi-msg-texto p { color: #fff; }
+.sabi-ir {
+  margin-top: 8px; border: none; background: #EAF3FC; color: #1A6FC4; font: 900 13.5px 'Nunito', sans-serif;
+  padding: 7px 12px; border-radius: 10px; cursor: pointer;
+}
+
+.sabi-sugestoes { display: flex; gap: 6px; padding: 0 12px 10px; overflow-x: auto; scrollbar-width: thin; }
+.sabi-sugestoes button {
+  flex: none; max-width: 230px; white-space: normal; text-align: left;
+  border: 1.5px solid #F2C99A; background: #FFF4E6; color: #8F4A12;
+  font: 800 13px/1.3 'Nunito', sans-serif; padding: 8px 11px; border-radius: 12px; cursor: pointer;
+}
+.sabi-sugestoes button:hover { background: #FFE7CC; }
+
+.sabi-perguntar { display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1.5px solid #F0E4D5; background: #fff; }
+.sabi-perguntar input {
+  flex: 1; min-width: 0; min-height: 46px; padding: 10px 14px; border-radius: 14px;
+  border: 2px solid #E2D3C0; font: 700 15px 'Nunito', sans-serif; color: #17324F;
+}
+.sabi-perguntar input:focus { outline: none; border-color: #F5812A; }
+.sabi-perguntar button {
+  width: 46px; min-height: 46px; border-radius: 14px; border: none; cursor: pointer;
+  background: #F5812A; color: #fff; display: grid; place-items: center;
+}
+.sabi-perguntar button:disabled { opacity: .45; cursor: default; }
+.sabi-escondido { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Celular: o botão fica menor e sobe acima da barra de abas; o painel vira uma folha de baixo */
+@media (max-width: 768px) {
+  .sabi { left: 12px; bottom: 16px; }
+  body:has(.sidebar) .sabi, body:has(.aluno-sidebar) .sabi { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .sabi-botao { width: 52px; height: 52px; }
+  .sabi-balao { bottom: 64px; }
+  .sabi-painel {
+    position: fixed; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none;
+    height: min(78vh, 600px);
+  }
+  body.sabi-aberto .menu-a11y, body.sabi-aberto .sabi-botao { display: none; }
+}
+
+/* Reduzir animações (menu de acessibilidade ou sistema) */
+body.a11y-sem-animacao .sabi *, body.a11y-sem-animacao .sabi { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .sabi *, .sabi { animation: none !important; transition: none !important; } }
+
+/* Tema escuro */
+body.modo-escuro .sabi-painel, body.modo-escuro-prof .sabi-painel { background: #16243A; border-color: #34506F; }
+body.modo-escuro .sabi-msg-texto, body.modo-escuro-prof .sabi-msg-texto { background: #1E2F48; border-color: #34506F; }
+body.modo-escuro .sabi-msg-texto p, body.modo-escuro-prof .sabi-msg-texto p { color: #E6EEF8; }
+body.modo-escuro .sabi-perguntar, body.modo-escuro-prof .sabi-perguntar { background: #16243A; border-color: #34506F; }
+body.modo-escuro .sabi-perguntar input, body.modo-escuro-prof .sabi-perguntar input { background: #0F1B2D; color: #E6EEF8; border-color: #34506F; }
+body.modo-escuro .sabi-balao, body.modo-escuro-prof .sabi-balao { background: #1E2F48; color: #E6EEF8; border-color: #8F5327; }
+body.modo-escuro .sabi-sugestoes button, body.modo-escuro-prof .sabi-sugestoes button { background: #2A2218; color: #F3DDB8; border-color: #6B4E25; }

@@ -1,0 +1,16 @@
+/* ==========================================================================
+   AJUSTES GERAIS DA AUDITORIA — 25/12/2026
+   Correções que valem para várias telas ao mesmo tempo.
+   ========================================================================== */
+
+/* Os botões flutuantes (Sabi à esquerda, acessibilidade à direita) cobriam o
+   último botão das páginas ("Ver relatório", "Salvar"...). Uma folga no fim
+   do conteúdo deixa a pessoa rolar até tudo ficar livre. */
+.dashboard-main, .aluno-main { padding-bottom: 110px; }
+@media (max-width: 768px) {
+  .dashboard-main, .aluno-main { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+}
+
+/* Textos de busca: placeholder longo aparecia cortado ("Buscar pelo nome da
+   sala ou pel"). Fica com reticências e o texto completo vai no title/aria. */
+input::placeholder { text-overflow: ellipsis; }

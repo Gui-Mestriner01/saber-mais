@@ -8,6 +8,10 @@ import MenuAcessibilidade from './acessibilidade/MenuAcessibilidade';
    nela. Antes o celular baixava o site inteiro (todas as telas do professor,
    todos os jogos) só para mostrar a tela de escolher o acesso. */
 import ErroDeTela from './components/ErroDeTela';
+import Guarda from './components/Guarda';
+import CarregandoSabi from './components/CarregandoSabi';
+import SabiAjudante from './sabi/SabiAjudante';
+import './CSS/Melhorias.css';
 
 const LoginProfessor = lazy(() => import('./pages/LoginProfessor'));
 const CadastroProfessor = lazy(() => import('./pages/CadastroProfessor'));
@@ -99,7 +103,10 @@ function RotasAnimadas() {
       // Painel nas duas pontas: a barra lateral fica parada e só o conteúdo anda
       html.classList.toggle('vt-painel', painelAntes && temPainel());
     });
-    transicao.finished.finally(() => html.classList.remove('vt-voltando', 'vt-painel'));
+    // Duas trocas seguidas (ex.: a guarda manda para o login) "pulam" a
+    // primeira animação; sem este catch o navegador acusa erro no console.
+    transicao.ready.catch(() => {});
+    transicao.finished.catch(() => {}).finally(() => html.classList.remove('vt-voltando', 'vt-painel'));
   }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Modo escuro do professor: só vale nas telas /professor/*. Ao sair delas
@@ -113,7 +120,7 @@ function RotasAnimadas() {
   return (
     <div key={mostrada.pathname} className={TEM_VIEW_TRANSITION ? 'pagina-animada com-vt' : 'pagina-animada'}>
       <ErroDeTela>
-      <Suspense fallback={<div className="carregando-tela" />}>
+      <Suspense fallback={<CarregandoSabi />}>
         <Routes location={mostrada}>
           <Route path="/" element={<Home />} />
           <Route path="/privacidade" element={<Legal tipo="privacidade" />} />
@@ -122,43 +129,43 @@ function RotasAnimadas() {
           <Route path="/cadastro/professor" element={<CadastroProfessor />} />
           <Route path="/esqueci-senha" element={<RecuperarSenha />} />
           <Route path="/redefinir-senha" element={<RecuperarSenha />} />
-          <Route path="/professor/dashboard" element={<DashboardProfessor />} />
-          <Route path="/professor/criar-sala" element={<CriarSala />} />
-          <Route path="/professor/criar-atividade" element={<CriarAtividade />} />
-          <Route path="/professor/perfil" element={<PerfilProfessor />} />
-          <Route path="/professor/criar-quiz" element={<CriarQuiz />} />
-          <Route path="/professor/criar-ligar" element={<CriarLigar />} />
-          <Route path="/professor/criar-pintura" element={<CriarPintura />} />
-          <Route path="/professor/criar-resposta-aberta" element={<CriarRespostaAberta />} />
-          <Route path="/aluno/pintura" element={<PinturaAluno />} />
+          <Route path="/professor/dashboard" element={<Guarda tipo="professor"><DashboardProfessor /></Guarda>} />
+          <Route path="/professor/criar-sala" element={<Guarda tipo="professor"><CriarSala /></Guarda>} />
+          <Route path="/professor/criar-atividade" element={<Guarda tipo="professor"><CriarAtividade /></Guarda>} />
+          <Route path="/professor/perfil" element={<Guarda tipo="professor"><PerfilProfessor /></Guarda>} />
+          <Route path="/professor/criar-quiz" element={<Guarda tipo="professor"><CriarQuiz /></Guarda>} />
+          <Route path="/professor/criar-ligar" element={<Guarda tipo="professor"><CriarLigar /></Guarda>} />
+          <Route path="/professor/criar-pintura" element={<Guarda tipo="professor"><CriarPintura /></Guarda>} />
+          <Route path="/professor/criar-resposta-aberta" element={<Guarda tipo="professor"><CriarRespostaAberta /></Guarda>} />
+          <Route path="/aluno/pintura" element={<Guarda tipo="aluno"><PinturaAluno /></Guarda>} />
           <Route path="/aluno/area" element={<AreaAluno />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/aluno/home" element={<AlunoHome />} />
-          <Route path="/aluno/atividade/:id" element={<ResponderQuiz />} />
-          <Route path="/aluno/revisao/:id" element={<RevisaoAtividade />} />
-          <Route path="/professor/relatorios" element={<Relatorios />} />
-          <Route path="/professor/minhas-aulas" element={<MinhasAulas />} />
-          <Route path="/professor/biblioteca" element={<Biblioteca />} />
-          <Route path="/aluno/ligar/:id" element={<LigarAluno />} />
-          <Route path="/professor/salas" element={<Salas />} />
+          <Route path="/admin/dashboard" element={<Guarda tipo="admin"><AdminDashboard /></Guarda>} />
+          <Route path="/aluno/home" element={<Guarda tipo="aluno"><AlunoHome /></Guarda>} />
+          <Route path="/aluno/atividade/:id" element={<Guarda tipo="aluno"><ResponderQuiz /></Guarda>} />
+          <Route path="/aluno/revisao/:id" element={<Guarda tipo="aluno"><RevisaoAtividade /></Guarda>} />
+          <Route path="/professor/relatorios" element={<Guarda tipo="professor"><Relatorios /></Guarda>} />
+          <Route path="/professor/minhas-aulas" element={<Guarda tipo="professor"><MinhasAulas /></Guarda>} />
+          <Route path="/professor/biblioteca" element={<Guarda tipo="professor"><Biblioteca /></Guarda>} />
+          <Route path="/aluno/ligar/:id" element={<Guarda tipo="aluno"><LigarAluno /></Guarda>} />
+          <Route path="/professor/salas" element={<Guarda tipo="professor"><Salas /></Guarda>} />
           <Route path="/aluno/login" element={<LoginAluno />} />
-          <Route path="/professor/criar-v-f" element={<CriarVF />} />
-          <Route path="/aluno/atividade/v_f/:id" element={<ResponderVF />} />
+          <Route path="/professor/criar-v-f" element={<Guarda tipo="professor"><CriarVF /></Guarda>} />
+          <Route path="/aluno/atividade/v_f/:id" element={<Guarda tipo="aluno"><ResponderVF /></Guarda>} />
 
         {/* Modo ao vivo: a sala temporária em que todo mundo joga junto */}
           <Route path="/aluno/lobby" element={<SalaAoVivoAluno />} />
-          <Route path="/professor/ao-vivo/:salaId" element={<SalaAoVivoProfessor />} />
-          <Route path="/professor/conquistas" element={<ConquistasProfessor />} />
-          <Route path="/professor/ajuda" element={<Ajuda />} />
+          <Route path="/professor/ao-vivo/:salaId" element={<Guarda tipo="professor"><SalaAoVivoProfessor /></Guarda>} />
+          <Route path="/professor/conquistas" element={<Guarda tipo="professor"><ConquistasProfessor /></Guarda>} />
+          <Route path="/professor/ajuda" element={<Guarda tipo="professor"><Ajuda /></Guarda>} />
 
         {/* Atividades novas: colocar em ordem, jogo da memória, separar em grupos */}
-          <Route path="/professor/criar-ordenar" element={<CriarOrdenar />} />
-          <Route path="/professor/criar-memoria" element={<CriarMemoria />} />
-          <Route path="/professor/criar-grupos" element={<CriarGrupos />} />
-          <Route path="/aluno/ordenar/:id" element={<OrdenarAluno />} />
-          <Route path="/aluno/resposta-aberta/:id" element={<RespostaAbertaAluno />} />
-          <Route path="/aluno/memoria/:id" element={<MemoriaAluno />} />
-          <Route path="/aluno/grupos/:id" element={<GruposAluno />} />
+          <Route path="/professor/criar-ordenar" element={<Guarda tipo="professor"><CriarOrdenar /></Guarda>} />
+          <Route path="/professor/criar-memoria" element={<Guarda tipo="professor"><CriarMemoria /></Guarda>} />
+          <Route path="/professor/criar-grupos" element={<Guarda tipo="professor"><CriarGrupos /></Guarda>} />
+          <Route path="/aluno/ordenar/:id" element={<Guarda tipo="aluno"><OrdenarAluno /></Guarda>} />
+          <Route path="/aluno/resposta-aberta/:id" element={<Guarda tipo="aluno"><RespostaAbertaAluno /></Guarda>} />
+          <Route path="/aluno/memoria/:id" element={<Guarda tipo="aluno"><MemoriaAluno /></Guarda>} />
+          <Route path="/aluno/grupos/:id" element={<Guarda tipo="aluno"><GruposAluno /></Guarda>} />
         
         </Routes>
       </Suspense>
@@ -172,6 +179,7 @@ function App() {
     <BrowserRouter>
       <MenuAcessibilidade />
       <RotasAnimadas />
+      <SabiAjudante />
     </BrowserRouter>
   );
 }

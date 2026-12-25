@@ -153,13 +153,20 @@ function LoginAluno() {
     } catch (err) {
       setErro(err.message);
       setConfirmarPin('');
-      setPasso('confirmar');
+      // Nome repetido: volta para o passo do nome, não adianta redigitar o PIN
+      setPasso(/já tem alguém/i.test(err.message) ? 'nome' : 'confirmar');
       setSalvando(false);
     }
   };
 
   const confirmarNome = () => {
     if (novoNome.trim().length < 2) { setErro('Escreva seu nome para continuar.'); return; }
+    // Avisa já no 1º passo se o nome existe na sala (o servidor também confere)
+    const igual = alunos.some(a => String(a.nome_aluno || '').trim().toLowerCase() === novoNome.trim().toLowerCase());
+    if (igual) {
+      setErro(`Já tem alguém chamado "${novoNome.trim()}" aqui. Se for você, volte e toque no seu nome. Se não, coloque a inicial do sobrenome.`);
+      return;
+    }
     irParaPasso('pin');
   };
 

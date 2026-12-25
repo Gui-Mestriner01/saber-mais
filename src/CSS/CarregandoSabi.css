@@ -1,0 +1,40 @@
+/* Tela de carregamento com o Sabi (25/12/2026) */
+.carregando-sabi {
+  position: fixed; inset: 0; z-index: 5000;
+  display: grid; place-items: center; padding: 24px;
+  background: linear-gradient(180deg, #B8DFF5 0%, #D9EEF8 55%, #E8F5D0 100%);
+  font-family: 'Nunito', sans-serif; color: #17324F;
+}
+.carregando-sabi-cartao { width: min(340px, 100%); text-align: center; }
+.carregando-sabi-img {
+  display: block; margin: 0 auto 6px; height: 180px; width: auto;
+  filter: drop-shadow(0 10px 14px rgba(23, 50, 79, .18));
+  animation: carregando-sabi-pula 1.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes carregando-sabi-pula {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  40% { transform: translateY(-10px) scale(.98, 1.02); }
+  60% { transform: translateY(0) scale(1.02, .98); }
+}
+.carregando-sabi-texto { margin: 6px 0 12px; font-size: 18px; font-weight: 900; }
+.carregando-sabi-barra { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .8); overflow: hidden; border: 2px solid #fff; }
+.carregando-sabi-barra span {
+  display: block; height: 100%; width: 40%; border-radius: 999px;
+  background: linear-gradient(90deg, #F5812A, #1A6FC4, #3DAA5C);
+  animation: carregando-sabi-barra 1.3s ease-in-out infinite;
+}
+@keyframes carregando-sabi-barra { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+.carregando-sabi-dica { margin: 14px auto 0; max-width: 300px; font-size: 14.5px; font-weight: 700; color: #3E5874; line-height: 1.45; }
+.carregando-sabi-tentar {
+  margin-top: 16px; min-height: 46px; padding: 10px 22px; border-radius: 14px; border: none; cursor: pointer;
+  background: #1A6FC4; color: #fff; font: 900 15px 'Nunito', sans-serif;
+}
+body.a11y-sem-animacao .carregando-sabi-img, body.a11y-sem-animacao .carregando-sabi-barra span { animation: none; }
+body.a11y-sem-animacao .carregando-sabi-barra span { width: 100%; opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  .carregando-sabi-img, .carregando-sabi-barra span { animation: none; }
+  .carregando-sabi-barra span { width: 100%; opacity: .6; }
+}
+body.modo-escuro .carregando-sabi, body.modo-escuro-prof .carregando-sabi { background: linear-gradient(180deg, #0F1B2D, #16243A); color: #E6EEF8; }
+body.modo-escuro .carregando-sabi-dica, body.modo-escuro-prof .carregando-sabi-dica { color: #A9BED6; }

@@ -28,6 +28,21 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Saber+" />
+    <!-- Tela de carregamento da PRIMEIRA entrada (25/12/2026): aparece só
+         enquanto o React ainda não carregou (internet lenta). O React troca o
+         conteúdo do #root assim que fica pronto, então não atrasa nada. Só
+         aparece depois de 0,3 s, para não piscar quando a internet é rápida. -->
+    <style>
+      #boot-sabi{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#B8DFF5,#D9EEF8 55%,#E8F5D0);font-family:Nunito,system-ui,sans-serif;color:#17324F;opacity:0;animation:boot-aparece .2s ease .3s forwards}
+      #boot-sabi img{display:block;height:170px;width:auto;margin:0 auto 8px;animation:boot-pula 1.4s ease-in-out infinite}
+      #boot-sabi p{margin:0 0 12px;font-size:18px;font-weight:900;text-align:center}
+      #boot-sabi i{display:block;width:240px;height:10px;border-radius:99px;background:#fff;overflow:hidden;margin:0 auto}
+      #boot-sabi i::after{content:"";display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#F5812A,#1A6FC4,#3DAA5C);animation:boot-barra 1.3s ease-in-out infinite}
+      @keyframes boot-aparece{to{opacity:1}}
+      @keyframes boot-pula{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+      @keyframes boot-barra{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+      @media (prefers-reduced-motion:reduce){#boot-sabi img,#boot-sabi i::after{animation:none}}
+    </style>
   </head>
   
   <body>
@@ -46,7 +61,8 @@
         try { new window.VLibras.Widget('https://vlibras.gov.br/app'); } catch { /* sem Libras, o site segue */ }
       });
     </script>
-    <div id="root"></div>
+    <div id="root"><div id="boot-sabi" role="status"><div><img src="/sabi/sabi-aceno.webp" alt="" width="115" height="170" /><p>Carregando o Saber+...</p><i></i></div></div></div>
+    <noscript>O Saber+ precisa do JavaScript ligado no navegador para funcionar.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

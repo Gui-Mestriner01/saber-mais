@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { AtSign, Lock } from 'lucide-react';
 
@@ -11,6 +11,7 @@ import { API } from '../api';
 
 function LoginProfessor() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail]           = useState('');
   const [senha, setSenha]           = useState('');
@@ -34,7 +35,10 @@ function LoginProfessor() {
       localStorage.removeItem(`fotoUsuario_${data.usuario.id}`);
     }
 
-    navigate(data.usuario.tipo === 'admin' ? '/admin/dashboard' : '/professor/dashboard');
+    // Veio de uma página protegida (crachá venceu no meio do trabalho): volta para ela
+    const voltar = location.state?.voltarPara;
+    if (data.usuario.tipo !== 'admin' && voltar && voltar.startsWith('/professor/')) navigate(voltar, { replace: true });
+    else navigate(data.usuario.tipo === 'admin' ? '/admin/dashboard' : '/professor/dashboard');
   };
 
   const handleLogin = async (e) => {

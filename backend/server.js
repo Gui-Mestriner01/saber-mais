@@ -1452,6 +1452,18 @@ app.post('/aluno/cadastrar', acessoASala(req => req.body.sala_id), async (req, r
   if (!PIN_VALIDO.test(String(pin))) return res.status(400).json({ erro: 'O PIN precisa ter 4 números.' });
 
   try {
+    /* Nome repetido na mesma sala (25/12/2026): as respostas são guardadas
+       pelo nome, então duas "Ana" na mesma turma se atrapalhavam (a segunda
+       aparecia como se já tivesse respondido). Agora o 2º nome igual é
+       recusado e a criança põe o sobrenome ou a inicial. */
+    const [repetido] = await db.promise().query(
+      `SELECT 1 FROM aluno_sala WHERE sala_id = ? AND LOWER(TRIM(nome_aluno)) = LOWER(?) LIMIT 1`,
+      [sala_id, nome_aluno]
+    );
+    if (repetido.length > 0) {
+      return res.status(409).json({ erro: `Já tem alguém chamado "${nome_aluno}" nesta sala. Coloque também a inicial do sobrenome, tipo "${nome_aluno} S."` });
+    }
+
     const pinHash = await bcrypt.hash(String(pin), 10);
     const sql = `INSERT INTO aluno_sala (nome_aluno, sala_id, pin) VALUES (?, ?, ?)`;
     db.query(sql, [nome_aluno, sala_id, pinHash], (err, result) => {
