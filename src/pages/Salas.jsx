@@ -5,6 +5,7 @@ import BarraLateralProfessor from '../components/BarraLateralProfessor';
 import '../CSS/Dashboard.css';
 import '../CSS/Salas.css';
 import { API } from '../api';
+import ConfirmarExclusao from '../components/ConfirmarExclusao';
 
 // Cada matéria ganha uma cor sóbria, sempre a mesma
 const CORES_MATERIA = [
@@ -47,6 +48,7 @@ function Salas() {
   const [pinRecado, setPinRecado]   = useState(null);   // { id, texto, erro }
   const [senhasVisiveis, setSenhasVisiveis] = useState({});
   const [codigoCopiado, setCodigoCopiado]   = useState(null);
+  const [salaParaExcluir, setSalaParaExcluir] = useState(null);
   const [mudandoStatus, setMudandoStatus]   = useState(null);
 
   // Filtros da lista
@@ -189,6 +191,19 @@ function Salas() {
     } finally {
       setMudandoStatus(null);
     }
+  };
+
+  /* Excluir de vez (25/12/2026): só aparece em sala encerrada e pede o nome
+     digitado, porque leva junto alunos, atividades e respostas. */
+  const excluirSala = async () => {
+    const res = await fetch(`${API}/professor/sala/${salaParaExcluir.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    const dados = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(dados.erro || 'Não consegui excluir a sala.');
+    setSalas(atuais => atuais.filter(s => s.id !== salaParaExcluir.id));
+    setSalaParaExcluir(null);
   };
 
   const copiarCodigo = (codigo, idSala) => {
@@ -517,6 +532,16 @@ function Salas() {
                         : <><Power size={15} strokeWidth={2} /> Encerrar</>
                       }
                     </button>
+                    {encerrada && (
+                      <button
+                        className="sala-btn-status excluir"
+                        onClick={() => setSalaParaExcluir(sala)}
+                        aria-label={`Excluir a sala ${sala.nome} para sempre`}
+                        title="Excluir a sala para sempre"
+                      >
+                        <Trash2 size={15} strokeWidth={2} /> Excluir
+                      </button>
+                    )}
                   </div>
                 </article>
               );
@@ -526,6 +551,17 @@ function Salas() {
           </>
         )}
       </main>
+
+      {salaParaExcluir && (
+        <ConfirmarExclusao
+          titulo="Excluir a sala para sempre?"
+          texto={`Somem junto: os alunos de "${salaParaExcluir.nome}", as atividades, as respostas e as insígnias. Não dá para desfazer. Se só quer tirar do ar, deixe encerrada.`}
+          nomeParaDigitar={salaParaExcluir.nome}
+          rotuloBotao="Excluir sala"
+          aoConfirmar={excluirSala}
+          aoCancelar={() => setSalaParaExcluir(null)}
+        />
+      )}
     </div>
   );
 }

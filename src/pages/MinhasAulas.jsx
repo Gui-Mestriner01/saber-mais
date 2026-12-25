@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Plus, Copy, Calendar, ListChecks, CheckCircle2, Link2, Palette, PenLine, ClipboardList, ChevronDown, Maximize2, Minimize2, ArrowDownUp, LayoutGrid, Shapes, Pencil, Globe, Lock, BarChart3, School } from 'lucide-react';
+import { Plus, Copy, Calendar, ListChecks, CheckCircle2, Link2, Palette, PenLine, ClipboardList, ChevronDown, Maximize2, Minimize2, ArrowDownUp, LayoutGrid, Shapes, Pencil, Globe, Lock, BarChart3, School, Trash2 } from 'lucide-react';
 import BarraLateralProfessor from '../components/BarraLateralProfessor';
 import '../CSS/Dashboard.css';
 import '../CSS/NovasAtividades.css';
 import { API } from '../api';
 import Aviso from '../components/Aviso';
+import ConfirmarExclusao from '../components/ConfirmarExclusao';
 
 function MinhasAulas() {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ function MinhasAulas() {
   const [salaDestinoId, setSalaDestinoId] = useState('');
   const [clonando, setClonando] = useState(false);
   const [mudandoVisibilidade, setMudandoVisibilidade] = useState(null);
+  const [paraExcluir, setParaExcluir] = useState(null);
 
   // Quais turmas estão abertas. Com poucas atividades abre tudo; com muitas
   // começa fechado, senão o professor desce a página inteira para achar uma.
@@ -146,6 +148,19 @@ function MinhasAulas() {
     } finally {
       setMudandoVisibilidade(null);
     }
+  };
+
+  /* Excluir (25/12/2026): antes não existia. Some da lista na hora. */
+  const excluirAtividade = async () => {
+    const res = await fetch(`${API}/professor/atividade/${paraExcluir.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    const dados = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(dados.erro || 'Não consegui excluir a atividade.');
+    setAtividades(lista => lista.filter(a => a.id !== paraExcluir.id));
+    setAviso(`"${paraExcluir.titulo}" foi excluída.`);
+    setParaExcluir(null);
   };
 
   const abertasIniciais = atividades.length <= 6 ? salas.map(s => s.id) : [];
@@ -315,6 +330,9 @@ function MinhasAulas() {
                               <button className="btn-clonar" onClick={() => abrirModalClonar(ativ)}>
                                 <Copy size={15} strokeWidth={1.75} /> Copiar
                               </button>
+                              <button className="btn-clonar btn-excluir" onClick={() => setParaExcluir(ativ)} aria-label={`Excluir a atividade ${ativ.titulo}`}>
+                                <Trash2 size={15} strokeWidth={1.75} /> Excluir
+                              </button>
                             </div>
                           </div>
                         ))}
@@ -328,6 +346,17 @@ function MinhasAulas() {
         )}
       </main>
       <Aviso texto={aviso} tipo="ok" aoFechar={() => setAviso(null)} />
+
+      {paraExcluir && (
+        <ConfirmarExclusao
+          titulo="Excluir esta atividade?"
+          texto={Number(paraExcluir.total_respostas) > 0
+            ? `"${paraExcluir.titulo}" já tem ${paraExcluir.total_respostas} resposta(s). Elas serão apagadas junto e saem dos relatórios. Os pontos que os alunos ganharam continuam. Não dá para desfazer.`
+            : `"${paraExcluir.titulo}" vai sumir da sala e da biblioteca. Não dá para desfazer.`}
+          aoConfirmar={excluirAtividade}
+          aoCancelar={() => setParaExcluir(null)}
+        />
+      )}
 
       {/* MODAL DE CÓPIA */}
       {modalAberto && (

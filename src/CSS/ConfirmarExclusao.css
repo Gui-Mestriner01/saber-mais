@@ -1,0 +1,37 @@
+/* Janela de confirmação de exclusão (25/12/2026) */
+.confirmar-fundo {
+  position: fixed; inset: 0; z-index: 3000;
+  background: rgba(14, 33, 58, .55);
+  display: grid; place-items: center; padding: 20px;
+}
+.confirmar-janela {
+  width: min(440px, 100%);
+  background: #fff; border-radius: 22px; padding: 28px 26px 24px;
+  box-shadow: 0 24px 60px rgba(14, 33, 58, .3);
+  text-align: center; font-family: 'Nunito', sans-serif; color: #17324F;
+}
+.confirmar-icone {
+  display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: #FDECEC; color: #C62828; margin-bottom: 10px;
+}
+.confirmar-janela h2 { font-size: 21px; font-weight: 900; margin: 0 0 8px; }
+.confirmar-janela p { font-size: 15px; line-height: 1.5; color: #3E5874; margin: 0; }
+.confirmar-digitar { display: block; margin-top: 18px; text-align: left; font-size: 14px; font-weight: 700; color: #3E5874; }
+.confirmar-digitar input {
+  display: block; width: 100%; margin-top: 8px; min-height: 46px; padding: 10px 14px;
+  border: 2px solid #C9D9EA; border-radius: 12px; font: 700 16px 'Nunito', sans-serif; color: #17324F;
+}
+.confirmar-digitar input:focus { outline: none; border-color: #C62828; }
+.confirmar-erro { margin-top: 12px !important; color: #C62828 !important; font-weight: 800; }
+.confirmar-acoes { display: flex; gap: 10px; margin-top: 22px; }
+.confirmar-acoes button {
+  flex: 1; min-height: 48px; border-radius: 14px; font: 900 15px 'Nunito', sans-serif; cursor: pointer;
+}
+.confirmar-cancelar { background: #fff; border: 2px solid #C9D9EA; color: #17324F; }
+.confirmar-excluir { background: #C62828; border: 2px solid #C62828; color: #fff; }
+.confirmar-excluir:disabled { opacity: .45; cursor: not-allowed; }
+.confirmar-acoes button:focus-visible { outline: 3px solid #F5812A; outline-offset: 2px; }
+body.modo-escuro .confirmar-janela { background: #16243A; color: #E6EEF8; }
+body.modo-escuro .confirmar-janela p, body.modo-escuro .confirmar-digitar { color: #A9BED6; }
+body.modo-escuro .confirmar-cancelar { background: transparent; color: #E6EEF8; border-color: #34506F; }
+body.modo-escuro .confirmar-digitar input { background: #0F1B2D; color: #E6EEF8; border-color: #34506F; }

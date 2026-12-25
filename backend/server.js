@@ -1683,9 +1683,16 @@ app.post('/professor/sala', autenticar, (req, res) => {
     expires_at = localTime.toISOString().slice(0, 19).replace('T', ' ');
   }
 
-  const sql = `INSERT INTO sala (nome, serie, materia, codigo, senha_emojis, tema_senha, professor_id, ano_letivo, tipo_sala, expires_at, status) VALUES (?, ?, ?, ?, ?, ?, ?, 2026, ?, ?, 'ativa')`;
+  /* Ano letivo (25/12/2026): antes estava fixo em 2026 no código. Aceita o
+     que a tela mandar (ano atual ou o próximo, para quem cria a turma em
+     dezembro) e, sem nada, usa o ano atual. */
+  const anoAtual = new Date().getFullYear();
+  const anoPedido = Number(req.body.ano_letivo);
+  const anoLetivo = anoPedido >= anoAtual - 1 && anoPedido <= anoAtual + 1 ? anoPedido : anoAtual;
 
-  db.query(sql, [nome, serie, materia, codigo, senha, tema, professorId, tipo, expires_at], (err, result) => {
+  const sql = `INSERT INTO sala (nome, serie, materia, codigo, senha_emojis, tema_senha, professor_id, ano_letivo, tipo_sala, expires_at, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ativa')`;
+
+  db.query(sql, [nome, serie, materia, codigo, senha, tema, professorId, anoLetivo, tipo, expires_at], (err, result) => {
     if (err) {
       if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ erro: 'Código de sala já existe.' });
       return res.status(500).json({ erro: 'Erro ao criar sala.' });
@@ -2152,6 +2159,70 @@ app.put('/professor/atividade/:id', autenticar, (req, res) => {
 /* --------------------------------------------------------------------------
    PUBLICAR OU DESPUBLICAR — o botão da tela Minhas aulas.
    -------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   EXCLUIR ATIVIDADE (25/12/2026)
+
+   Antes não havia como apagar uma atividade criada por engano. Só o dono
+   apaga. As respostas dos alunos para ela vão junto (senão ficariam soltas
+   nos relatórios); os pontos que as crianças já ganharam continuam.
+   -------------------------------------------------------------------------- */
+app.delete('/professor/atividade/:id', autenticar, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!id) return res.status(400).json({ erro: 'Atividade inválida.' });
+  const conexao = await db.promise().getConnection();
+  try {
+    const [linhas] = await conexao.query(
+      `SELECT a.id FROM atividade a JOIN sala s ON s.id = a.sala_id WHERE a.id = ? AND s.professor_id = ?`,
+      [id, req.usuario.id]
+    );
+    if (linhas.length === 0) return res.status(404).json({ erro: 'Atividade não encontrada ou não é sua.' });
+    await conexao.beginTransaction();
+    const [resp] = await conexao.query(`DELETE FROM resposta_aluno WHERE atividade_id = ?`, [id]);
+    await conexao.query(`DELETE FROM atividade WHERE id = ?`, [id]);
+    await conexao.commit();
+    res.json({ ok: true, respostas_apagadas: resp.affectedRows });
+  } catch (e) {
+    try { await conexao.rollback(); } catch { /* nada */ }
+    console.error('Erro ao excluir atividade:', e.message);
+    res.status(500).json({ erro: 'Não consegui excluir a atividade.' });
+  } finally {
+    conexao.release();
+  }
+});
+
+/* --------------------------------------------------------------------------
+   EXCLUIR SALA (25/12/2026)
+
+   Só sala JÁ ENCERRADA pode ser apagada: assim ninguém apaga a turma do ano
+   com um clique errado. Vai tudo junto: atividades, respostas, alunos e as
+   insígnias deles. Não tem volta, por isso o site pede para digitar o nome.
+   -------------------------------------------------------------------------- */
+app.delete('/professor/sala/:id', autenticar, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!id) return res.status(400).json({ erro: 'Sala inválida.' });
+  const conexao = await db.promise().getConnection();
+  try {
+    const [salas] = await conexao.query(`SELECT id, status FROM sala WHERE id = ? AND professor_id = ?`, [id, req.usuario.id]);
+    if (salas.length === 0) return res.status(404).json({ erro: 'Sala não encontrada ou não é sua.' });
+    if (salas[0].status !== 'encerrada') return res.status(409).json({ erro: 'Encerre a sala antes de excluir.' });
+    await conexao.beginTransaction();
+    await conexao.query(`DELETE FROM resposta_aluno WHERE sala_id = ?`, [id]);
+    await conexao.query(`DELETE FROM atividade WHERE sala_id = ?`, [id]);
+    await conexao.query(`DELETE ca FROM conquista_aluno ca JOIN aluno_sala al ON al.id = ca.aluno_id WHERE al.sala_id = ?`, [id]);
+    await conexao.query(`DELETE FROM aluno_sala WHERE sala_id = ?`, [id]);
+    await conexao.query(`DELETE FROM sala WHERE id = ?`, [id]);
+    await conexao.commit();
+    if (partidas[id]) delete partidas[id];
+    res.json({ ok: true });
+  } catch (e) {
+    try { await conexao.rollback(); } catch { /* nada */ }
+    console.error('Erro ao excluir sala:', e.message);
+    res.status(500).json({ erro: 'Não consegui excluir a sala.' });
+  } finally {
+    conexao.release();
+  }
+});
+
 app.put('/professor/atividade/:id/visibilidade', autenticar, (req, res) => {
   const publica = req.body.publica ? 1 : 0;
 

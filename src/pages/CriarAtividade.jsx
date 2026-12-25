@@ -58,7 +58,8 @@ function CriarAtividade() {
       });
       const data = await res.json();
       const lista = Array.isArray(data) ? data : [];
-      setSalas(lista);
+      // Sala encerrada não recebe atividade nova (o aluno nem entra nela)
+      setSalas(lista.filter(x => x.status !== 'encerrada'));
       // Só uma sala (o comum para quem está começando): não faz sentido
       // pedir para escolher. Já vem marcada.
       const ativas = lista.filter(x => x.status !== 'encerrada');

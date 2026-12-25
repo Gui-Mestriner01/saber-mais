@@ -907,3 +907,8 @@
 
 .sala-btn-aovivo:hover { background: var(--azul-escuro); transform: translateY(-1px); }
 .sala-btn-aovivo:active { transform: translateY(1px); }
+
+/* Excluir sala encerrada (25/12/2026) */
+.sala-btn-status.excluir { color: #B42318; }
+.sala-btn-status.excluir:hover { background: #FDECEC; color: #B42318; }
+body.modo-escuro .sala-btn-status.excluir { color: #FF9C94; }

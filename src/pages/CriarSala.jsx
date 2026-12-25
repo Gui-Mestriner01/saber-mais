@@ -27,7 +27,11 @@ function CriarSala() {
   const [salvando, setSalvando]       = useState(false);
   const [copiado, setCopiado]         = useState(null);
 
+  /* Ano letivo: em novembro e dezembro o professor já está montando a turma
+     do ano que vem, então o padrão passa a ser o próximo ano. */
   const ANO_ATUAL = new Date().getFullYear();
+  const [anoLetivo, setAnoLetivo] = useState(() => (new Date().getMonth() >= 10 ? ANO_ATUAL + 1 : ANO_ATUAL));
+  const [salaId, setSalaId] = useState(null);
 
   const handleCriarSala = async (e) => {
     e.preventDefault();
@@ -41,7 +45,7 @@ function CriarSala() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
-        body: JSON.stringify({ nome: nomeSala, serie, materia, codigo, tipo_sala: tipoSala })
+        body: JSON.stringify({ nome: nomeSala, serie, materia, codigo, tipo_sala: tipoSala, ano_letivo: anoLetivo })
       });
 
       const data = await response.json();
@@ -52,6 +56,7 @@ function CriarSala() {
       }
 
       setSenhaGerada(data.senha);
+      setSalaId(data.id);
       setSalaCriada(true);
     } catch {
       setErro('Não foi possível conectar ao servidor.');
@@ -165,7 +170,11 @@ function CriarSala() {
             </p>
 
             <div className="criar-sucesso-acoes">
-              <button className="btn-acao-rapida destaque" onClick={() => navigate('/professor/salas')}>
+              {/* Próximo passo natural: a sala vazia não serve para nada */}
+              <button className="btn-acao-rapida destaque" onClick={() => navigate('/professor/criar-atividade', { state: { salaId } })}>
+                <Plus size={16} strokeWidth={2} /> Criar a primeira atividade
+              </button>
+              <button className="btn-acao-rapida" onClick={() => navigate('/professor/salas')}>
                 Ver minhas salas <ArrowRight size={16} strokeWidth={2} />
               </button>
               <button className="btn-acao-rapida" onClick={criarOutra}>
@@ -260,12 +269,15 @@ function CriarSala() {
               </div>
 
               <div className="form-field">
-                <div className="campo-label">Ano letivo</div>
-                <div className="input-group desativado">
+                <label className="campo-label" htmlFor="ano-letivo">Ano letivo</label>
+                <div className="input-group">
                   <span className="input-icon"><Calendar size={18} strokeWidth={1.75} /></span>
-                  <input type="number" value={ANO_ATUAL} readOnly />
+                  <select id="ano-letivo" value={anoLetivo} onChange={e => setAnoLetivo(Number(e.target.value))}>
+                    <option value={ANO_ATUAL}>{ANO_ATUAL}</option>
+                    <option value={ANO_ATUAL + 1}>{ANO_ATUAL + 1}</option>
+                  </select>
                 </div>
-                <small className="campo-dica">Preenchido com o ano atual.</small>
+                <small className="campo-dica">Turma montada em novembro ou dezembro já vem com o ano que vem.</small>
               </div>
             </section>
 

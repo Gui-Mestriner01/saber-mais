@@ -1316,3 +1316,8 @@ body.modo-escuro-prof .prazo-resumo { background: rgba(26, 111, 196, .14); }
 .aberta-revisao strong { display: block; margin-bottom: 4px; }
 .aberta-revisao p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .aberta-revisao p.vazia { color: var(--tinta-media); font-style: italic; }
+
+/* Excluir atividade (25/12/2026): mesmo formato dos outros botões, cor de alerta */
+.btn-clonar.btn-excluir { color: #B42318; border-color: #F3C7C3; }
+.btn-clonar.btn-excluir:hover { background: #FDECEC; border-color: #B42318; color: #B42318; }
+body.modo-escuro .btn-clonar.btn-excluir { color: #FF9C94; border-color: #5A2A28; }
