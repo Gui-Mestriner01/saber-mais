@@ -180,7 +180,15 @@ function ligarMetricas(app, io) {
   ioRef = io;
   app.use(middlewareHttp);
 
+  /* Quem pode ler as métricas (25/12/2026): no Docker e no Kubernetes
+     (MODO_LOCAL=1) o Prometheus lê à vontade. No site público (Hostinger)
+     elas ficavam abertas para qualquer um; agora só com METRICS_TOKEN no
+     .env e o cabeçalho "Authorization: Bearer <token>". Sem token, 404. */
   app.get('/metrics', async (req, res) => {
+    const aberto = process.env.MODO_LOCAL === '1' || process.env.METRICS_ABERTO === '1';
+    const token = process.env.METRICS_TOKEN;
+    const veio = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!aberto && !(token && veio && veio === token)) return res.status(404).end();
     res.set('Content-Type', registro.contentType);
     res.set('Cache-Control', 'no-store');
     res.end(await registro.metrics());
