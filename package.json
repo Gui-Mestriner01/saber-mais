@@ -20,23 +20,23 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "express-rate-limit": "^8.5.2",
+    "express-rate-limit": "^8.7.6",
     "express-validator": "^7.3.2",
     "helmet": "^8.2.0",
     "jsonwebtoken": "^9.0.3",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^1.47.0",
     "multer": "^2.5.0",
-    "mysql2": "^3.22.3",
-    "nodemailer": "^10.2.1",
+    "mysql2": "^3.27.0",
+    "nodemailer": "^11.2.0",
     "prom-client": "^15.1.3",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "react-router-dom": "^7.14.2",
+    "react-router-dom": "^7.18.8",
     "recharts": "^3.10.1",
-    "socket.io": "^4.8.3",
-    "terser": "^5.51.2",
-    "vite": "^8.3.3"
+    "socket.io": "^4.8.4",
+    "terser": "^5.51.4",
+    "vite": "^8.4.6"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -51,6 +51,11 @@
     "node": ">=20"
   },
   "overrides": {
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.23",
+    "flatted": "^3.6.1",
+    "cross-spawn": "^7.1.2",
+    "ws": "^8.23.4",
+    "semver@6": "^6.3.2",
+    "semver@7": "^7.8.6"
   }
 }
