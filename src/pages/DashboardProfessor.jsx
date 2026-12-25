@@ -165,9 +165,13 @@ function DashboardProfessor() {
           <>
             {mostrarGuia && (
               <section className="guia-inicio" aria-labelledby="guia-titulo">
-                <div className="guia-cabeca">
-                  <h2 id="guia-titulo">{temSala ? 'Falta pouco!' : 'Comece por aqui'}</h2>
-                  <p>Três passos e a sua turma já está fazendo atividades no Saber+.</p>
+                <div className="guia-cabeca com-sabi">
+                  {/* O Sabi apresenta os primeiros passos (25/12/2026) */}
+                  <img className="guia-sabi" src="/sabi/sabi-apresenta.webp" alt="" width="68" height="110" />
+                  <div>
+                    <h2 id="guia-titulo">{temSala ? 'Falta pouco!' : 'Comece por aqui'}</h2>
+                    <p>Três passos e a sua turma já está fazendo atividades no Saber+.</p>
+                  </div>
                 </div>
 
                 <ol className="guia-passos">

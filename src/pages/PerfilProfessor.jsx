@@ -259,28 +259,28 @@ function PerfilProfessor() {
 
             <form onSubmit={handleSalvar}>
               <div className="form-field">
-                <div className="campo-label">Nome completo</div>
+                <label className="campo-label" htmlFor="campo-nome-completo">Nome completo</label>
                 <div className="input-group">
                   <span className="input-icon"><UserRound size={18} strokeWidth={1.75} /></span>
-                  <input type="text" value={nome} onChange={e => setNome(e.target.value)} />
+                  <input id="campo-nome-completo" type="text" value={nome} onChange={e => setNome(e.target.value)} />
                 </div>
               </div>
 
               <div className="form-field">
-                <div className="campo-label">E-mail</div>
+                <label className="campo-label" htmlFor="campo-e-mail">E-mail</label>
                 <div className="input-group desativado">
                   <span className="input-icon"><AtSign size={18} strokeWidth={1.75} /></span>
-                  <input type="email" value={email} disabled />
+                  <input id="campo-e-mail" type="email" value={email} disabled />
                 </div>
                 <small className="campo-dica">O e-mail é o seu login e não pode ser alterado.</small>
               </div>
 
               <div className="form-row">
                 <div className="form-field">
-                  <div className="campo-label">Telefone</div>
+                  <label className="campo-label" htmlFor="campo-telefone">Telefone</label>
                   <div className="input-group">
                     <span className="input-icon"><Phone size={18} strokeWidth={1.75} /></span>
-                    <input
+                    <input id="campo-telefone"
                       type="tel"
                       placeholder="(00) 00000-0000"
                       value={telefone}
@@ -290,10 +290,10 @@ function PerfilProfessor() {
                 </div>
 
                 <div className="form-field">
-                  <div className="campo-label">Matéria que leciona</div>
+                  <label className="campo-label" htmlFor="campo-materia-que-leciona">Matéria que leciona</label>
                   <div className="input-group">
                     <span className="input-icon"><BookOpen size={18} strokeWidth={1.75} /></span>
-                    <select
+                    <select id="campo-materia-que-leciona"
                       value={materia}
                       onChange={e => setMateria(e.target.value)}
                       disabled={responsavelUnica}
@@ -312,10 +312,10 @@ function PerfilProfessor() {
               </div>
 
               <div className="form-field">
-                <div className="campo-label">Instituição onde trabalha</div>
+                <label className="campo-label" htmlFor="campo-instituicao-onde-trabalha">Instituição onde trabalha</label>
                 <div className="input-group">
                   <span className="input-icon"><Building2 size={18} strokeWidth={1.75} /></span>
-                  <input
+                  <input id="campo-instituicao-onde-trabalha"
                     type="text"
                     placeholder="Nome da escola"
                     value={instituicao}

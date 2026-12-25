@@ -221,10 +221,10 @@ function CriarSala() {
               <h2 className="form-section-title">Dados da turma</h2>
 
               <div className="form-field">
-                <div className="campo-label">Nome da sala</div>
+                <label className="campo-label" htmlFor="campo-nome-da-sala">Nome da sala</label>
                 <div className="input-group">
                   <span className="input-icon"><School size={18} strokeWidth={1.75} /></span>
-                  <input
+                  <input id="campo-nome-da-sala"
                     type="text"
                     placeholder="Ex: Turma da manhã"
                     value={nomeSala}
@@ -236,10 +236,10 @@ function CriarSala() {
 
               <div className="form-row">
                 <div className="form-field">
-                  <div className="campo-label">Série</div>
+                  <label className="campo-label" htmlFor="campo-serie">Série</label>
                   <div className="input-group">
                     <span className="input-icon"><BookOpen size={18} strokeWidth={1.75} /></span>
-                    <select value={serie} onChange={e => setSerie(e.target.value)} required>
+                    <select id="campo-serie" value={serie} onChange={e => setSerie(e.target.value)} required>
                       <option value="">Selecione</option>
                       <option>1º Ano</option>
                       <option>2º Ano</option>
@@ -251,10 +251,10 @@ function CriarSala() {
                 </div>
 
                 <div className="form-field">
-                  <div className="campo-label">Matéria</div>
+                  <label className="campo-label" htmlFor="campo-materia">Matéria</label>
                   <div className="input-group">
                     <span className="input-icon"><Pencil size={18} strokeWidth={1.75} /></span>
-                    <select value={materia} onChange={e => setMateria(e.target.value)} required>
+                    <select id="campo-materia" value={materia} onChange={e => setMateria(e.target.value)} required>
                       <option value="">Selecione</option>
                       <option>Português</option>
                       <option>Matemática</option>

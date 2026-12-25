@@ -24,7 +24,7 @@
 // Por isso todo endereço de ícone leva "?v=2" (aqui, no index.html, no
 // manifest.webmanifest e no BotaoInstalar). Mudou de endereço = arquivo novo
 // para todo mundo. Trocou a logo de novo? Suba o número do ?v= e a VERSAO.
-const VERSAO = 'saber-v3';
+const VERSAO = 'saber-v4'; // v4 (25/12/2026): imagens do Sabi entram no cache
 // '/' ficou de fora de propósito: era ele que pedia a raiz com 'Accept: */*'
 // e trazia o 404 do Express para dentro do cache. A tela offline usa o
 // /index.html, que o próprio evento de navegação guarda.
@@ -65,7 +65,7 @@ self.addEventListener('fetch', (evento) => {
   }
 
   // Arquivos do app
-  if (/^\/(assets|avatares|ilustracoes|imagens|icones)\//.test(url.pathname)) {
+  if (/^\/(assets|avatares|ilustracoes|imagens|icones|sabi)\//.test(url.pathname)) {
     evento.respondWith(
       caches.match(pedido).then((guardado) => guardado || fetch(pedido).then((resposta) => {
         if (resposta.ok) {

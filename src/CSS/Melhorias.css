@@ -46,3 +46,19 @@ input::placeholder { text-overflow: ellipsis; }
 /* Entrada do aluno: folga embaixo para o Sabi e o botão de acessibilidade
    não ficarem em cima do teclado de emojis / PIN */
 .area-aluno-container, .login-aluno-container, .aluno-login-container { padding-bottom: 96px; }
+
+/* Rótulos de formulário agora são <label> ligados ao campo (leitor de tela
+   anuncia "Série, caixa de seleção" em vez de só "Selecione") */
+label.campo-label { display: block; }
+
+/* Foco visível igual em todo o site (navegação pelo teclado): o anel laranja
+   da marca aparece só quando a pessoa usa o teclado, não no clique. */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #F5812A;
+  outline-offset: 2px;
+}
+
+/* Sabi apresentando os primeiros passos no painel do professor */
+.guia-cabeca.com-sabi { display: flex; align-items: center; gap: 14px; }
+.guia-cabeca.com-sabi .guia-sabi { flex: none; height: 96px; width: auto; filter: drop-shadow(0 6px 8px rgba(23,50,79,.15)); }
+@media (max-width: 480px) { .guia-cabeca.com-sabi .guia-sabi { height: 72px; } }
