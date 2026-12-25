@@ -1476,6 +1476,17 @@ app.post('/aluno/cadastrar', acessoASala(req => req.body.sala_id), async (req, r
   }
 });
 
+/* O aluno escolhe o personagem: vale para ele mesmo (id do crachá) e só
+   aceita um dos desenhos do site (img1.PNG ... img33.PNG). */
+app.put('/aluno/avatar', autenticarAluno, (req, res) => {
+  const avatar = String(req.body.avatar || '').replace('/avatares/', '');
+  if (!/^img([1-9]|[12]\d|3[0-3])\.PNG$/.test(avatar)) return res.status(400).json({ erro: 'Personagem inválido.' });
+  db.query(`UPDATE aluno_sala SET avatar = ? WHERE id = ?`, [avatar, req.aluno.aluno_id], (err) => {
+    if (err) return res.status(500).json({ erro: 'Não consegui salvar o personagem.' });
+    res.json({ ok: true, avatar });
+  });
+});
+
 app.post('/aluno/login', pinLimiter, (req, res) => {
   const { aluno_id, pin } = req.body;
   const acesso = lerToken(req);
@@ -1827,7 +1838,7 @@ app.post('/aluno/entrar-sala', acessoASala(req => req.body.sala_id), (req, res) 
 });
 
 app.get('/sala/:id/alunos', acessoASala(req => req.params.id), (req, res) => {
-  const sql = `SELECT id, nome_aluno, pontos, ultimo_acesso FROM aluno_sala WHERE sala_id = ? ORDER BY nome_aluno ASC`;
+  const sql = `SELECT id, nome_aluno, pontos, ultimo_acesso, avatar FROM aluno_sala WHERE sala_id = ? ORDER BY nome_aluno ASC`;
   db.query(sql, [req.params.id], (err, results) => {
     if (err) return res.status(500).json({ erro: 'Erro ao buscar alunos.' });
     res.json(results);
@@ -1835,7 +1846,7 @@ app.get('/sala/:id/alunos', acessoASala(req => req.params.id), (req, res) => {
 });
 
 app.get('/professor/sala/:id/alunos', autenticar, donoDaSala(req => req.params.id), (req, res) => {
-  const sql = `SELECT id, nome_aluno, entrou_em FROM aluno_sala WHERE sala_id = ? ORDER BY entrou_em DESC`;
+  const sql = `SELECT id, nome_aluno, entrou_em, avatar FROM aluno_sala WHERE sala_id = ? ORDER BY entrou_em DESC`;
   db.query(sql, [req.params.id], (err, results) => {
     if (err) return res.status(500).json({ erro: 'Erro ao buscar alunos.' });
     res.json(results);
@@ -3458,6 +3469,18 @@ db.query(`SHOW COLUMNS FROM resposta_aluno LIKE 'duracao_s'`, (err, colunas) => 
   }
 });
 
+/* Personagem (avatar) do aluno guardado no banco (25/12/2026). Antes ficava
+   só no navegador: o professor não via, e cada aparelho mostrava um. */
+db.query(`SHOW COLUMNS FROM aluno_sala LIKE 'avatar'`, (err, colunas) => {
+  if (err) return console.error('Não consegui conferir a coluna aluno_sala.avatar:', err.message);
+  if (colunas.length === 0) {
+    db.query(`ALTER TABLE aluno_sala ADD COLUMN avatar VARCHAR(20) NULL`, (e) => {
+      if (e) console.error('Não consegui criar a coluna aluno_sala.avatar:', e.message);
+      else console.log('✅ Coluna aluno_sala.avatar criada.');
+    });
+  }
+});
+
 /* ==========================================================================
    CONFERÊNCIA DO BANCO NA SUBIDA (30/10/2026)
 
@@ -3472,7 +3495,7 @@ db.query(`SHOW COLUMNS FROM resposta_aluno LIKE 'duracao_s'`, (err, colunas) => 
 const COLUNAS_ESPERADAS = {
   usuario: ['id', 'nome', 'email', 'senha', 'tipo_usuario', 'status', 'telefone', 'instituicao', 'materia', 'foto_url', 'termos_aceitos_em'],
   sala: ['id', 'nome', 'serie', 'materia', 'codigo', 'senha_emojis', 'tema_senha', 'professor_id', 'tipo_sala', 'expires_at', 'status'],
-  aluno_sala: ['id', 'nome_aluno', 'sala_id', 'entrou_em', 'pin', 'pontos'],
+  aluno_sala: ['id', 'nome_aluno', 'sala_id', 'entrou_em', 'pin', 'pontos', 'avatar'],
   atividade: ['id', 'titulo', 'tipo', 'sala_id', 'professor_id', 'conteudo', 'tempo_limite', 'criado_em', 'publica', 'origem_id', 'tema'],
   resposta_aluno: ['id', 'atividade_id', 'nome_aluno', 'sala_id', 'resposta', 'nota', 'corrigido', 'comentario', 'criado_em', 'duracao_s'],
 };

@@ -328,7 +328,12 @@ function Salas() {
                     {alunos.map((aluno, i) => (
                       <div key={i} className="salas-aluno-card">
                         <div className="salas-aluno-topo">
-                          <div className="salas-aluno-avatar">{aluno.nome_aluno?.charAt(0).toUpperCase()}</div>
+                          {/* Personagem que a criança escolheu (25/12/2026); sem escolha, a inicial */}
+                          <div className="salas-aluno-avatar">
+                            {aluno.avatar
+                              ? <img src={`/avatares/${aluno.avatar}`} alt="" width="36" height="36" />
+                              : aluno.nome_aluno?.charAt(0).toUpperCase()}
+                          </div>
                           <div>
                             <strong>{aluno.nome_aluno}</strong>
                             <p>Entrou em {new Date(aluno.entrou_em).toLocaleDateString('pt-BR')}</p>
@@ -341,7 +346,7 @@ function Salas() {
                             >
                               <KeyRound size={15} strokeWidth={1.9} /> PIN
                             </button>
-                            <button className="btn-remover-aluno" onClick={() => removerAluno(aluno.id)} title="Remover da sala">
+                            <button className="btn-remover-aluno" onClick={() => removerAluno(aluno.id)} title="Remover da sala" aria-label={`Remover ${aluno.nome_aluno} da sala`}>
                               <Trash2 size={16} strokeWidth={1.75} />
                             </button>
                           </div>

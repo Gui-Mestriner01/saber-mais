@@ -912,3 +912,7 @@
 .sala-btn-status.excluir { color: #B42318; }
 .sala-btn-status.excluir:hover { background: #FDECEC; color: #B42318; }
 body.modo-escuro .sala-btn-status.excluir { color: #FF9C94; }
+.salas-aluno-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+/* Lixeira do aluno estava quase invisível (25/12/2026) */
+.btn-remover-aluno { color: #B42318 !important; opacity: 1 !important; }
+.btn-remover-aluno:hover { background: #FDECEC !important; }

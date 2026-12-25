@@ -238,7 +238,14 @@ function AlunoHome() {
       if (Array.isArray(data)) {
         setColegas(data);
         const eu = data.find(a => a.nome_aluno === nomeAluno);
-        if (eu) setPontos(Number(eu.pontos) || 0);
+        if (eu) {
+          setPontos(Number(eu.pontos) || 0);
+          // Personagem salvo no banco vale em qualquer aparelho (25/12/2026)
+          if (eu.avatar) {
+            setAvatarSelecionado(`/avatares/${eu.avatar}`);
+            try { localStorage.setItem(`saberPlusAvatar_${nomeAluno}`, `/avatares/${eu.avatar}`); } catch { /* sem memória */ }
+          }
+        }
       }
     } catch {
       /* sem internet agora */
@@ -259,6 +266,12 @@ function AlunoHome() {
     setAvatarSelecionado(av);
     localStorage.setItem(`saberPlusAvatar_${nomeAluno}`, av);
     setModalAvatar(false);
+    // Guarda no banco para o professor e os colegas verem o mesmo personagem
+    fetch(`${API}/aluno/avatar`, {
+      method: 'PUT',
+      headers: cabecalhoAluno({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ avatar: av }),
+    }).then(() => buscarColegas()).catch(() => { /* sem internet: fica só neste aparelho */ });
   };
 
   const calcularNivel = (pts) => {
@@ -276,7 +289,7 @@ function AlunoHome() {
   // PÓDIO / RANKING (dados reais da sala)
   // ==========================================
   const ranking = [...colegas]
-    .map(c => ({ id: c.id, nome: c.nome_aluno, pontos: Number(c.pontos) || 0 }))
+    .map(c => ({ id: c.id, nome: c.nome_aluno, pontos: Number(c.pontos) || 0, avatar: c.avatar || null }))
     .sort((a, b) => b.pontos - a.pontos)
     .map((a, i) => ({ ...a, posicao: i + 1 }));
 
@@ -619,7 +632,7 @@ function AlunoHome() {
               <div className="header-podio" onClick={() => setPagina('colegas')} title="Ver a sala de colegas">
                 {top5.map((a) => (
                   <div key={a.nome} className={`header-podio-item pos-${a.posicao}`}>
-                    <img src={avatarDoAluno(a.nome)} alt={a.nome} />
+                    <img src={avatarDoAluno(a.nome, a.avatar)} alt={a.nome} />
                     <span className="header-podio-medalha">{a.posicao}</span>
                   </div>
                 ))}
@@ -887,7 +900,7 @@ function AlunoHome() {
                       style={{ width: `${Math.max(100 - i * 5, 68)}%` }}
                     >
                       <span className="podio-lugar">{a.posicao}º</span>
-                      <img className="podio-foto" src={avatarDoAluno(a.nome)} alt={a.nome} />
+                      <img className="podio-foto" src={avatarDoAluno(a.nome, a.avatar)} alt={a.nome} />
                       <div className="podio-dados">
                         <strong>
                           {a.nome}{a.nome === nomeAluno && <span className="podio-voce">você</span>}
@@ -912,7 +925,7 @@ function AlunoHome() {
                 <div className="turma-grid">
                   {ranking.map(a => (
                     <div key={a.nome} className={`turma-card-aluno ${a.nome === nomeAluno ? 'eu' : ''}`}>
-                      <img src={avatarDoAluno(a.nome)} alt={a.nome} />
+                      <img src={avatarDoAluno(a.nome, a.avatar)} alt={a.nome} />
                       <strong>{a.nome}</strong>
                       <p>{a.posicao}º · {a.pontos} pts</p>
                     </div>
@@ -943,7 +956,8 @@ function tipoNome(tipo) {
 }
 
 // Cada aluno recebe sempre o mesmo personagem, calculado a partir do nome
-function avatarDoAluno(nome) {
+function avatarDoAluno(nome, doBanco) {
+  if (doBanco) return `/avatares/${doBanco}`;
   const salvo = localStorage.getItem(`saberPlusAvatar_${nome}`);
   if (salvo) return salvo;
 
