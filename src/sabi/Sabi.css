@@ -23,7 +23,11 @@
   background: #fff; color: #17324F; border: 2px solid #F5C08A; border-radius: 18px 18px 18px 4px;
   padding: 14px 16px 12px; box-shadow: 0 12px 30px rgba(23, 50, 79, .18);
   animation: sabi-surgir .25s ease-out;
+  /* O texto do balão deixa o toque passar para o que está embaixo;
+     só os botões dele recebem o toque. */
+  pointer-events: none;
 }
+.sabi-balao button { pointer-events: auto; }
 .sabi-balao p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; font-weight: 700; }
 .sabi-balao-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .sabi-balao-acoes button {
@@ -96,7 +100,11 @@
   .sabi { left: 12px; bottom: 16px; }
   body:has(.sidebar) .sabi, body:has(.aluno-sidebar) .sabi { bottom: calc(80px + env(safe-area-inset-bottom)); }
   .sabi-botao { width: 52px; height: 52px; }
-  .sabi-balao { bottom: 64px; }
+  /* Balão estreito no celular: a coluna da direita (onde ficam os botões
+     "Fazer") continua à vista */
+  .sabi-balao { bottom: 64px; width: min(232px, calc(100vw - 150px)); padding: 12px 13px 10px; }
+  .sabi-balao p { font-size: 14px; }
+  .sabi-balao-acoes button { min-height: 38px; padding: 7px 11px; font-size: 13px; }
   .sabi-painel {
     position: fixed; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none;
     height: min(78vh, 600px);

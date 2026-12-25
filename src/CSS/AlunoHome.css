@@ -1842,3 +1842,48 @@ body.modo-escuro .aluno-sair { background: #1E2E3E; border-color: #35506A; color
   box-shadow: none;
 }
 .atv-btn.ver-resultado:hover { background: var(--verde-lavado); color: var(--verde); }
+
+/* ==========================================================================
+   PARA FAZER AGORA — 25/12/2026
+   A primeira coisa da página inicial é o que a criança tem para fazer.
+   ========================================================================== */
+.para-fazer { margin: 0 0 22px; }
+.para-fazer > h2 { font-size: 20px; font-weight: 900; color: var(--tinta, #17324F); margin: 0 0 12px; }
+.para-fazer .aluno-atividades-lista { margin: 0; }
+.para-fazer-feito {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  background: #F1FAEC; border: 2px solid #CDEBBE; border-radius: 18px;
+}
+.para-fazer-feito img { flex: none; border-radius: 50%; background: #FFE9CF; object-fit: cover; }
+.para-fazer-feito p { margin: 0; font-size: 15px; font-weight: 800; color: #2F5D2A; line-height: 1.45; }
+.para-fazer-mais {
+  display: block; width: 100%; margin-top: 10px; min-height: 48px; padding: 10px 16px;
+  border-radius: 14px; border: 2px dashed #B9D4EE; background: rgba(255,255,255,.7);
+  color: #1A6FC4; font: 900 15px 'Nunito', sans-serif; cursor: pointer;
+}
+.para-fazer-mais:hover { border-style: solid; }
+.para-fazer-mais.todas { margin-top: 18px; }
+.aluno-vazio img { border-radius: 50%; background: #FFE9CF; object-fit: cover; }
+body.modo-escuro .para-fazer > h2 { color: #E6EEF8; }
+body.modo-escuro .para-fazer-feito { background: #1C2E22; border-color: #2F5D2A; }
+body.modo-escuro .para-fazer-feito p { color: #CDEBBE; }
+body.modo-escuro .para-fazer-mais { background: rgba(30,41,59,.7); border-color: #34506F; color: #7DD3FC; }
+
+/* No celular os 4 cartões de resumo viram uma faixa compacta (antes eram
+   4 cartões grandes empilhados, empurrando tudo para baixo). */
+@media (max-width: 620px) {
+  .dash-aluno .dash-cards { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px; }
+  .dash-aluno .dash-card { padding: 10px 4px; gap: 2px; min-width: 0; }
+  .dash-aluno .dash-card .dash-card-icone { display: none; }
+  .dash-aluno .dash-card strong { font-size: 19px; }
+  .dash-aluno .dash-card p { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; }
+}
+
+/* Pódio no celular (25/12/2026): a etiqueta de pontos saía do cartão em 390px.
+   O degrau ocupa a largura toda e o nome quebra linha se precisar. */
+@media (max-width: 620px) {
+  .aluno-container .podio-degrau { width: 100% !important; min-width: 0; gap: 8px; }
+  .aluno-container .podio-dados { flex: 1 1 auto; min-width: 0; }
+  .aluno-container .podio-dados strong { flex-wrap: wrap; overflow-wrap: anywhere; }
+  .aluno-container .podio-pontos { flex: none; white-space: nowrap; }
+}

@@ -320,7 +320,7 @@ export const BOAS_VINDAS = [
   { perfil: 'professor', pagina: '/professor/criar-atividade', texto: 'Hora de montar uma atividade! Escolha a sala e o tipo. Se for a primeira vez, o Quiz é um ótimo começo.' },
   { perfil: 'professor', pagina: '/professor/relatorios', texto: 'Aqui você vê quem já fez, quem falta e qual pergunta deu mais trabalho para a turma.' },
   { perfil: 'professor', pagina: '/professor/biblioteca', texto: 'Sem tempo para montar do zero? Aqui tem atividades prontas de outros professores para usar na sua sala.' },
-  { perfil: 'aluno', pagina: '/aluno/area', texto: 'Oi! Eu sou o Sabi! 🐾 Digite o código que está no quadro para achar a sua sala.' },
+  // /aluno/area fica sem balão: a tela já explica e o balão cobria os emojis da senha.
   { perfil: 'aluno', pagina: '/aluno/home', texto: 'Oi! Eu sou o Sabi, seu companheiro em cada descoberta! As suas atividades estão aqui. Toque em "Fazer" para começar.' },
   { perfil: 'aluno', pagina: '/aluno/atividade', texto: 'Oi! Eu sou o Sabi! Vou te acompanhar nessa atividade. Leia as perguntinhas com atenção e, se precisar de ajuda, pode me chamar!' },
 ];

@@ -56,6 +56,18 @@ function SabiAjudante({ caminho }) {
   }, [perfil, caminho, dicasDesligadas]);
 
   // Rola só a conversa (scrollIntoView rolava a página inteira no celular)
+  // O balão nunca atrapalha: qualquer toque fora do Sabi conta como "Entendi"
+  useEffect(() => {
+    if (!balao) return;
+    const fora = (e) => {
+      if (e.target.closest && e.target.closest('.sabi')) return;
+      gravar(chaveVisto(perfil, balao.pagina), '1');
+      setBalao(null);
+    };
+    window.addEventListener('pointerdown', fora, true);
+    return () => window.removeEventListener('pointerdown', fora, true);
+  }, [balao, perfil]);
+
   useEffect(() => { const c = fimRef.current?.parentElement; if (c) c.scrollTop = c.scrollHeight; }, [mensagens]);
 
   useEffect(() => {

@@ -300,7 +300,7 @@ function Relatorios() {
                   <div className="rel-filtros">
                     <label className="rel-busca">
                       <Search size={16} strokeWidth={1.75} />
-                      <input
+                      <input aria-label="Buscar atividade"
                         type="text"
                         placeholder="Buscar pelo título da atividade..."
                         value={busca}
@@ -308,17 +308,17 @@ function Relatorios() {
                       />
                     </label>
 
-                    <select value={filtroTurma} onChange={e => setFiltroTurma(e.target.value)}>
+                    <select aria-label="Filtrar por sala" value={filtroTurma} onChange={e => setFiltroTurma(e.target.value)}>
                       <option value="todas">Todas as salas</option>
                       {turmasDisponiveis.map(t => <option key={t} value={t}>{t}</option>)}
                     </select>
 
-                    <select value={filtroMateria} onChange={e => setFiltroMateria(e.target.value)}>
+                    <select aria-label="Filtrar por matéria" value={filtroMateria} onChange={e => setFiltroMateria(e.target.value)}>
                       <option value="todas">Todas as matérias</option>
                       {materiasDisponiveis.map(m => <option key={m} value={m}>{m}</option>)}
                     </select>
 
-                    <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}>
+                    <select aria-label="Filtrar por tipo de atividade" value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}>
                       <option value="todos">Todos os tipos</option>
                       {tiposDisponiveis.map(t => (
                         <option key={t} value={t}>{NOMES_TIPO[t] || t}</option>

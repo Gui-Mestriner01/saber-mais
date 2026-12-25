@@ -165,7 +165,7 @@ function Biblioteca() {
         <div className="rel-filtros">
           <label className="rel-busca">
             <Search size={16} strokeWidth={1.75} />
-            <input
+            <input aria-label="Buscar na biblioteca"
               type="text"
               placeholder="Buscar pelo título, pela matéria ou por quem publicou..."
               value={busca}
@@ -173,14 +173,14 @@ function Biblioteca() {
             />
           </label>
 
-          <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}>
+          <select aria-label="Filtrar por tipo de atividade" value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}>
             <option value="todos">Todos os tipos</option>
             {Object.entries(NOME_DO_TIPO).map(([chave, nome]) => (
               <option key={chave} value={chave}>{nome}</option>
             ))}
           </select>
 
-          <select value={soDosOutros ? 'outros' : 'todas'} onChange={e => setSoDosOutros(e.target.value === 'outros')}>
+          <select aria-label="De quem são as atividades" value={soDosOutros ? 'outros' : 'todas'} onChange={e => setSoDosOutros(e.target.value === 'outros')}>
             <option value="todas">Minhas e dos outros</option>
             <option value="outros">Só dos outros professores</option>
           </select>

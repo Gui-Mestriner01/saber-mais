@@ -346,7 +346,11 @@ function AlunoHome() {
         ))}
       </div>
 
+      {/* Filtros extras só quando ajudam (25/12/2026): numa turma com uma
+          matéria e poucas atividades eles só ocupavam a tela da criança. */}
+      {(atividades.length > 6 || materiasDisponiveis.length > 1 || tiposDisponiveis.length > 2) && (
       <div className="filtros-selects">
+        {atividades.length > 6 && (
         <label className="filtro-busca">
           <Search size={16} strokeWidth={1.75} />
           <input
@@ -354,23 +358,30 @@ function AlunoHome() {
             placeholder="Buscar atividade..."
             value={busca}
             onChange={e => setBusca(e.target.value)}
+            aria-label="Buscar atividade pelo nome"
           />
         </label>
+        )}
 
-        <select className="filtro-select" value={filtroMateria} onChange={e => setFiltroMateria(e.target.value)}>
+        {materiasDisponiveis.length > 1 && (
+        <select className="filtro-select" value={filtroMateria} onChange={e => setFiltroMateria(e.target.value)} aria-label="Filtrar por matéria">
           <option value="todas">Todas as matérias</option>
           {materiasDisponiveis.map(m => (
             <option key={m} value={m}>{m}</option>
           ))}
         </select>
+        )}
 
-        <select className="filtro-select" value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}>
+        {tiposDisponiveis.length > 2 && (
+        <select className="filtro-select" value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)} aria-label="Filtrar por tipo de atividade">
           <option value="todos">Todos os tipos</option>
           {tiposDisponiveis.map(t => (
             <option key={t} value={t}>{tipoNome(t)}</option>
           ))}
         </select>
+        )}
       </div>
+      )}
     </div>
   );
 
@@ -651,6 +662,33 @@ function AlunoHome() {
               </div>
             </div>
 
+            {/* PARA FAZER AGORA (25/12/2026): antes a atividade ficava depois
+                de 8 cartões de número e de 3 filtros; no celular a criança
+                rolava duas telas para achar o botão "Fazer". */}
+            {atividades.length > 0 && (() => {
+              const paraFazer = atividades.filter(a => obterStatusAtividade(a, horaAtual).chave === 'aberta');
+              return (
+                <section className="para-fazer" aria-labelledby="para-fazer-titulo">
+                  <h2 id="para-fazer-titulo">{paraFazer.length > 0 ? 'Para fazer agora' : 'Tudo feito!'}</h2>
+                  {paraFazer.length > 0 ? (
+                    <div className="aluno-atividades-lista">
+                      {paraFazer.slice(0, 3).map(atv => renderCardAtividade(atv))}
+                      {paraFazer.length > 3 && (
+                        <button className="para-fazer-mais" onClick={() => { setFiltroStatus('aberta'); setPagina('atividades'); }}>
+                          Ver as outras {paraFazer.length - 3} atividades →
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="para-fazer-feito">
+                      <img src="/sabi/rosto-comemora.webp" alt="" width="72" height="72" />
+                      <p>Você fez todas as atividades. Mandou bem! Quando a professora lançar outra, ela aparece aqui.</p>
+                    </div>
+                  )}
+                </section>
+              );
+            })()}
+
             {/* RESUMO DO ALUNO */}
             <section className="dash-aluno">
               <div className="dash-progresso">
@@ -721,24 +759,14 @@ function AlunoHome() {
 
             {atividades.length === 0 ? (
               <div className="aluno-vazio">
-                <Inbox size={30} strokeWidth={1.4} />
-                <p>Nenhuma atividade disponível ainda.</p>
-                <small>Seu professor vai lançar atividades em breve.</small>
+                <img src="/sabi/rosto-curioso.webp" alt="" width="64" height="64" />
+                <p>Nenhuma atividade ainda.</p>
+                <small>Quando a sua professora lançar uma, ela aparece aqui.</small>
               </div>
             ) : (
-              <div className="aluno-atividades-lista">
-                <h2>Atividades disponíveis</h2>
-                {renderFiltros()}
-                {atividadesFiltradas.length === 0 ? (
-                  <div className="aluno-vazio">
-                    <Search size={30} strokeWidth={1.4} />
-                    <p>Nenhuma atividade com esse filtro.</p>
-                    <small>Tente escolher outro filtro ali em cima.</small>
-                  </div>
-                ) : (
-                  atividadesFiltradas.map(atv => renderCardAtividade(atv))
-                )}
-              </div>
+              <button className="para-fazer-mais todas" onClick={() => { setFiltroStatus('todas'); setPagina('atividades'); }}>
+                Ver todas as minhas atividades →
+              </button>
             )}
           </>
         )}

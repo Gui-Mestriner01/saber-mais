@@ -393,7 +393,7 @@ function Salas() {
             <div className="rel-filtros">
               <label className="rel-busca">
                 <Search size={16} strokeWidth={1.75} />
-                <input
+                <input aria-label="Buscar sala"
                   type="text"
                   placeholder="Buscar pelo nome da sala ou pelo código..."
                   value={busca}
@@ -401,18 +401,18 @@ function Salas() {
                 />
               </label>
 
-              <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)}>
+              <select aria-label="Filtrar pela situação da sala" value={filtroStatus} onChange={e => setFiltroStatus(e.target.value)}>
                 <option value="todas">Ativas e encerradas</option>
                 <option value="ativas">Só as ativas</option>
                 <option value="encerradas">Só as encerradas{totalEncerradas > 0 ? ` (${totalEncerradas})` : ''}</option>
               </select>
 
-              <select value={filtroSerie} onChange={e => setFiltroSerie(e.target.value)}>
+              <select aria-label="Filtrar por série" value={filtroSerie} onChange={e => setFiltroSerie(e.target.value)}>
                 <option value="todas">Todas as séries</option>
                 {seriesDisponiveis.map(serie => <option key={serie} value={serie}>{serie}</option>)}
               </select>
 
-              <select value={filtroMateria} onChange={e => setFiltroMateria(e.target.value)}>
+              <select aria-label="Filtrar por matéria" value={filtroMateria} onChange={e => setFiltroMateria(e.target.value)}>
                 <option value="todas">Todas as matérias</option>
                 {materiasDisponiveis.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
