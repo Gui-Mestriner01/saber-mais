@@ -164,14 +164,19 @@ app.use(helmet({
       'object-src': ["'none'"],
       'frame-ancestors': ["'self'"],                 // ninguém coloca o Saber+ dentro de um iframe
       'form-action': ["'self'"],
-      'script-src': ["'self'", "'unsafe-inline'", 'https://vlibras.gov.br', 'https://accounts.google.com', 'https://apis.google.com'],
-      'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://vlibras.gov.br'],
-      'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
-      'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://vlibras.gov.br', 'https://lh3.googleusercontent.com'],
+      /* VLibras (25/12/2026): o plugin do gov.br passou a buscar o código e o
+         avatar no cdn.jsdelivr.net. Sem ele aqui, o botão de Libras sumia.
+         O avatar é um jogo Unity (WebAssembly): precisa do 'wasm-unsafe-eval',
+         que libera só WebAssembly, não o eval() comum. */
+      'script-src': ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", 'https://vlibras.gov.br', 'https://cdn.jsdelivr.net', 'https://accounts.google.com', 'https://apis.google.com'],
+      // accounts.google.com: estilo do botão "Entrar com o Google"
+      'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://vlibras.gov.br', 'https://cdn.jsdelivr.net', 'https://accounts.google.com'],
+      'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
+      'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://vlibras.gov.br', 'https://cdn.jsdelivr.net', 'https://lh3.googleusercontent.com'],
       // res.cloudinary.com tambem aqui: e de la que vem o video da Central de ajuda.
       // Sem isto a capa aparece (img-src) mas o player nao toca.
-      'media-src': ["'self'", 'https://vlibras.gov.br', 'https://res.cloudinary.com'],
-      'connect-src': ["'self'", 'https://vlibras.gov.br', 'https://accounts.google.com', 'https://api.cloudinary.com', 'wss:'],
+      'media-src': ["'self'", 'https://vlibras.gov.br', 'https://cdn.jsdelivr.net', 'https://res.cloudinary.com'],
+      'connect-src': ["'self'", 'https://vlibras.gov.br', 'https://cdn.jsdelivr.net', 'https://traducao2.vlibras.gov.br', 'https://dicionario2.vlibras.gov.br', 'https://accounts.google.com', 'https://api.cloudinary.com', 'wss:'],
       'frame-src': ['https://accounts.google.com'],
       'worker-src': ["'self'", 'blob:'],
       // No modo local o site roda em http://<ip-do-notebook>, e este item
@@ -1697,20 +1702,40 @@ app.post('/professor/sala', autenticar, (req, res) => {
   });
 });
 
-app.get('/salas', (req, res) => {
-  // Sala encerrada não aparece para o aluno escolher
+/* --------------------------------------------------------------------------
+   ACHAR A SALA PELO CÓDIGO (25/12/2026)
+
+   Antes existia GET /salas, aberto, que devolvia TODAS as salas ativas de
+   todos os professores (nome, código, série e nome do professor). Com o
+   Saber+ aberto para qualquer escola, isso deixava qualquer pessoa ver a
+   lista de turmas de todo mundo. Agora o aluno só acha a sala se souber o
+   código exato que a professora escreveu no quadro.
+   -------------------------------------------------------------------------- */
+const codigoSalaLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { erro: 'Muitas tentativas de código. Espere um pouquinho e tente de novo.' },
+});
+
+app.get('/salas/codigo/:codigo', codigoSalaLimiter, (req, res) => {
+  const codigo = String(req.params.codigo || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{4,12}$/.test(codigo)) return res.status(400).json({ erro: 'Código inválido.' });
   const sql = `
     SELECT s.id, s.nome, s.serie, s.materia, s.codigo, s.tema_senha,
-           s.tipo_sala, s.status, u.nome AS professor
+           s.tipo_sala, u.nome AS professor
     FROM sala s
     JOIN usuario u ON s.professor_id = u.id
-    WHERE (s.status IS NULL OR s.status <> 'encerrada')
+    WHERE UPPER(s.codigo) = ?
+      AND (s.status IS NULL OR s.status <> 'encerrada')
       AND (s.expires_at IS NULL OR s.expires_at > NOW())
-    ORDER BY s.criado_em DESC
+    LIMIT 1
   `;
-  db.query(sql, (err, results) => {
-    if (err) return res.status(500).json({ erro: 'Erro ao buscar salas.' });
-    res.json(results);
+  db.query(sql, [codigo], (err, results) => {
+    if (err) return res.status(500).json({ erro: 'Erro ao procurar a sala.' });
+    if (results.length === 0) return res.status(404).json({ erro: 'Nenhuma sala com esse código.' });
+    res.json(results[0]);
   });
 });
 
@@ -3231,9 +3256,37 @@ function gravarResultado(partida) {
    funcionam só com as rotas acima. Assim, se o socket cair no meio da aula,
    o jogo não para.
    -------------------------------------------------------------------------- */
+/* Segurança (25/12/2026): antes qualquer pessoa conectava no socket, pedia
+   "entrar_sala" com um número qualquer e passava a receber o placar ao vivo
+   (nome e pontos das crianças). Agora o socket exige o mesmo crachá das
+   rotas (handshake.auth.token) e só entra na sala que o crachá permite. */
+io.use((socket, next) => {
+  const token = socket.handshake.auth?.token;
+  if (!token) return next(new Error('Sem crachá.'));
+  try {
+    socket.data.cracha = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    next();
+  } catch {
+    next(new Error('Crachá inválido.'));
+  }
+});
+
 io.on('connection', (socket) => {
-  socket.on('entrar_sala', (salaId) => socket.join(String(salaId)));
-  socket.on('sair_sala',   (salaId) => socket.leave(String(salaId)));
+  socket.on('entrar_sala', (salaId) => {
+    const id = Number(salaId);
+    const c = socket.data.cracha || {};
+    if (!id) return;
+    if ((c.tipo === 'aluno' || c.tipo === 'acesso_sala') && Number(c.sala_id) === id) {
+      socket.join(String(id));
+      return;
+    }
+    if (c.tipo === 'professor' || c.tipo === 'admin') {
+      db.query(`SELECT 1 FROM sala WHERE id = ? AND professor_id = ?`, [id, c.id], (err, linhas) => {
+        if (!err && linhas.length > 0) socket.join(String(id));
+      });
+    }
+  });
+  socket.on('sair_sala', (salaId) => socket.leave(String(salaId)));
 });
 
 /* ==========================================================================

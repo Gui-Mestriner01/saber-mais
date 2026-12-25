@@ -27,67 +27,84 @@ const ETAPAS = { LISTA: 'lista', SENHA: 'senha' };
    continua existindo, atrás do botão "Ver todas as salas", para ninguém
    ficar preso se esquecer o código.
    ========================================================================== */
-const CHAVE_SALAS_USADAS = 'saberPlusSalasUsadas';
+/* 25/12/2026: a lista com TODAS as salas do sistema saiu (o servidor não
+   entrega mais). Agora a sala é achada só pelo código exato. As salas já
+   usadas neste aparelho ficam guardadas aqui mesmo, com nome e código,
+   para a criança não precisar digitar de novo amanhã. */
+const CHAVE_SALAS_USADAS = 'saberPlusSalasUsadasInfo';
 
 function salasUsadas() {
   try {
     const lista = JSON.parse(localStorage.getItem(CHAVE_SALAS_USADAS) || '[]');
-    return Array.isArray(lista) ? lista.map(String) : [];
+    return Array.isArray(lista) ? lista.filter(s => s && s.id && s.codigo) : [];
   } catch { return []; }
 }
 
-function lembrarSala(id) {
+function lembrarSala(sala) {
   try {
-    const lista = [String(id), ...salasUsadas().filter(x => x !== String(id))].slice(0, 6);
+    const { id, nome, serie, materia, codigo, tema_senha, tipo_sala, professor } = sala;
+    const lista = [
+      { id, nome, serie, materia, codigo, tema_senha, tipo_sala, professor },
+      ...salasUsadas().filter(x => String(x.id) !== String(id)),
+    ].slice(0, 6);
     localStorage.setItem(CHAVE_SALAS_USADAS, JSON.stringify(lista));
   } catch { /* sem memória no aparelho: tudo bem, só não lembra */ }
+}
+
+function esquecerSala(id) {
+  try {
+    localStorage.setItem(CHAVE_SALAS_USADAS, JSON.stringify(salasUsadas().filter(x => String(x.id) !== String(id))));
+  } catch { /* nada */ }
 }
 
 function AreaAluno() {
   const navigate = useNavigate();
 
-  const [salas, setSalas]           = useState([]);
-  const [carregando, setCarregando] = useState(true);
   const [busca, setBusca]           = useState('');
+  const [procurando, setProcurando] = useState(false);
+  const [achada, setAchada]         = useState(null);   // sala do código digitado
+  const [naoAchou, setNaoAchou]     = useState('');
   const [etapa, setEtapa]           = useState(ETAPAS.LISTA);
   const [salaSelecionada, setSalaSelecionada] = useState(null);
   const [senhaDigitada, setSenhaDigitada]     = useState([]);
   const [erroSenha, setErroSenha]   = useState(false);
-  const [verTodas, setVerTodas]     = useState(false);
-  const [usadas]                    = useState(salasUsadas);
+  const [ajudaCodigo, setAjudaCodigo] = useState(false);
+  const [usadas, setUsadas]         = useState(salasUsadas);
 
-  useEffect(() => { aplicarTemaAluno(); buscarSalas(); }, []);
+  useEffect(() => { aplicarTemaAluno(); }, []);
 
-  const buscarSalas = async () => {
-    try {
-      const res  = await fetch(`${API}/salas`);
-      const data = await res.json();
-      setSalas(data);
-    } catch {
-      setSalas([]);
-    } finally {
-      setCarregando(false);
-    }
-  };
-
-  /* O código é sempre em maiúsculas (NOVO01). Antes, "novo01" digitado no
-     celular — que começa em minúscula — não achava nada. */
+  /* O código é sempre em maiúsculas (NOVO01). Procura no servidor só o
+     código inteiro, um pouquinho depois que a criança para de digitar. */
   const termo = busca.trim().toUpperCase();
-  const salasFiltradas = salas.filter(s =>
-    termo === '' ||
-    String(s.codigo || '').toUpperCase().includes(termo) ||
-    String(s.nome || '').toUpperCase().includes(termo)
-  );
-  const achouExata = termo.length >= 4 && salas.find(s => String(s.codigo || '').toUpperCase() === termo);
+  const mudarBusca = (valor) => {
+    const v = valor.toUpperCase();
+    setBusca(v);
+    setAchada(null);
+    setNaoAchou('');
+    setProcurando(v.trim().length >= 4);
+  };
+  useEffect(() => {
+    if (termo.length < 4) return;
+    let cancelado = false;
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`${API}/salas/codigo/${encodeURIComponent(termo)}`);
+        const data = await res.json().catch(() => ({}));
+        if (cancelado) return;
+        if (res.ok) setAchada(data);
+        else if (res.status === 404) setNaoAchou(termo.length >= 6 ? 'nao_existe' : '');
+        else setNaoAchou(data.erro || 'erro');
+      } catch {
+        if (!cancelado) setNaoAchou('Não consegui falar com o servidor.');
+      } finally {
+        if (!cancelado) setProcurando(false);
+      }
+    }, 450);
+    return () => { cancelado = true; clearTimeout(t); };
+  }, [termo]);
 
-  const minhasSalas = usadas
-    .map(id => salas.find(s => String(s.id) === id))
-    .filter(Boolean);
-
-  // O que aparece na tela, nesta ordem de prioridade
-  const listaVisivel = termo !== ''
-    ? (achouExata ? [achouExata] : salasFiltradas)
-    : verTodas ? salas : minhasSalas;
+  // O que aparece na tela: a sala do código, ou as já usadas neste aparelho
+  const listaVisivel = termo !== '' ? (achada ? [achada] : []) : usadas;
 
   const entrarNaSala = (sala) => {
     setSalaSelecionada(sala);
@@ -115,10 +132,12 @@ function AreaAluno() {
           if (!res.ok) {
             setErroSenha(data.erro || true);
             setSenhaDigitada([]);
+            // Sala encerrada ou que acabou o tempo some da lista deste aparelho
+            if (res.status === 403 || res.status === 404) { esquecerSala(salaSelecionada.id); setUsadas(salasUsadas()); }
             return;
           }
           salvarAcessoSala(data.sala.id, data.token);
-          lembrarSala(data.sala.id);
+          lembrarSala({ ...salaSelecionada, ...data.sala });
           navigate('/aluno/login', { state: { sala: data.sala } });
         } catch {
           setErroSenha('Não consegui falar com o servidor.');
@@ -154,7 +173,7 @@ function AreaAluno() {
                 type="text"
                 placeholder="Digite o código aqui"
                 value={busca}
-                onChange={e => setBusca(e.target.value.toUpperCase())}
+                onChange={e => mudarBusca(e.target.value)}
                 autoCapitalize="characters"
                 autoCorrect="off"
                 autoComplete="off"
@@ -162,53 +181,64 @@ function AreaAluno() {
                 maxLength={20}
               />
               {busca && (
-                <button className="busca-limpar" onClick={() => setBusca('')} title="Limpar a busca" aria-label="Limpar o código">
+                <button className="busca-limpar" onClick={() => mudarBusca('')} title="Limpar a busca" aria-label="Limpar o código">
                   <X size={18} strokeWidth={2.2} />
                 </button>
               )}
             </div>
           </div>
 
-          {!carregando && termo === '' && !verTodas && minhasSalas.length > 0 && (
+          {termo === '' && usadas.length > 0 && (
             <h2 className="salas-secao-titulo"><History size={18} strokeWidth={2} /> Salas que você já usou aqui</h2>
           )}
-          {!carregando && achouExata && (
+          {achada && (
             <h2 className="salas-secao-titulo achou">Achamos! Toque na sua sala:</h2>
           )}
 
-          {carregando ? (
-            <div className="salas-vazio"><span><Hourglass size={48} strokeWidth={1.5} /></span><p>Carregando salas...</p></div>
-          ) : termo !== '' && listaVisivel.length === 0 ? (
-            <div className="salas-vazio">
-              <span><SearchX size={48} strokeWidth={1.5} /></span>
-              <p>Nenhuma sala com esse código.</p>
+          {procurando ? (
+            <div className="salas-vazio" role="status"><span><Hourglass size={40} strokeWidth={1.5} /></span><p>Procurando a sala...</p></div>
+          ) : termo !== '' && termo.length < 4 ? (
+            <p className="salas-dica" role="status">Continue digitando o código todo.</p>
+          ) : termo !== '' && !achada && naoAchou ? (
+            <div className="salas-vazio" role="alert">
+              <span><SearchX size={44} strokeWidth={1.5} /></span>
+              <p>{naoAchou === 'nao_existe' || naoAchou === '' ? 'Nenhuma sala com esse código.' : naoAchou}</p>
               <small>Confira as letras e os números no quadro, ou pergunte para a sua professora.</small>
             </div>
           ) : listaVisivel.length === 0 ? null : (
             <div className="salas-grid">
               {listaVisivel.map(sala => (
-                <div key={sala.id} className="sala-card" onClick={() => entrarNaSala(sala)}>
+                <button key={sala.id} type="button" className="sala-card" onClick={() => entrarNaSala(sala)}
+                  aria-label={`Entrar na sala ${sala.nome}, código ${sala.codigo}`}>
                   <div className="sala-card-header" style={{background: temaCor(sala.tema_senha)}}>
-                    <span className="sala-tema-icon">{temaIcone(sala.tema_senha)}</span>
+                    <span className="sala-tema-icon" aria-hidden="true">{temaIcone(sala.tema_senha)}</span>
                     <span className="sala-codigo-tag">{sala.codigo}</span>
                   </div>
                   <div className="sala-card-body">
                     <h3>{sala.nome}</h3>
                     <p className="sala-materia">{sala.serie} · {sala.materia}</p>
-                    <p className="sala-escola"><GraduationCap size={14} strokeWidth={2} /> {sala.professor}</p>
+                    {sala.professor && <p className="sala-escola"><GraduationCap size={14} strokeWidth={2} /> {sala.professor}</p>}
                   </div>
-                  <button className="sala-entrar-btn">Entrar →</button>
-                </div>
+                  <span className="sala-entrar-btn">Entrar →</span>
+                </button>
               ))}
             </div>
           )}
 
-          {/* Para quem esqueceu o código: a lista completa continua aqui. */}
-          {!carregando && termo === '' && salas.length > 0 && (
-            <button className="ver-todas-salas" onClick={() => setVerTodas(v => !v)}>
-              <List size={17} strokeWidth={2} />
-              {verTodas ? 'Esconder a lista de salas' : 'Não sei o código — ver todas as salas'}
-            </button>
+          {/* Para quem esqueceu o código: em vez da lista de todas as salas,
+              uma explicação de onde achar. */}
+          {termo === '' && (
+            <div className="ajuda-codigo">
+              <button type="button" className="ver-todas-salas" onClick={() => setAjudaCodigo(v => !v)} aria-expanded={ajudaCodigo}>
+                <List size={17} strokeWidth={2} /> Não sei o código
+              </button>
+              {ajudaCodigo && (
+                <p className="ajuda-codigo-texto">
+                  O código tem letras e números, tipo <strong>ABC123</strong>. A sua professora escreve no quadro
+                  ou manda no grupo da turma. Se não achar, é só perguntar para ela!
+                </p>
+              )}
+            </div>
           )}
         </main>
       )}
@@ -235,7 +265,9 @@ function AreaAluno() {
               ))}
             </div>
 
-            {erroSenha && <p className="senha-erro"><CircleAlert size={16} strokeWidth={2.2} /> {typeof erroSenha === 'string' ? erroSenha : 'Senha errada! Tente de novo.'}</p>}
+            <p className="senha-erro" role="alert" style={{ visibility: erroSenha ? 'visible' : 'hidden' }}>
+              <CircleAlert size={16} strokeWidth={2.2} /> {typeof erroSenha === 'string' ? erroSenha : 'Senha errada! Tente de novo.'}
+            </p>
 
             <div className="teclado-virtual">
               {TEMAS[salaSelecionada.tema_senha]?.map((emoji, i) => (
@@ -250,11 +282,18 @@ function AreaAluno() {
               ))}
             </div>
 
-            {senhaDigitada.length > 0 && (
-              <button className="senha-apagar" onClick={() => setSenhaDigitada(prev => prev.slice(0, -1))}>
-                <Delete size={16} strokeWidth={2} /> Apagar
-              </button>
-            )}
+            {/* O botão fica sempre no lugar (só some de vista): antes ele
+                aparecia no 1º toque, o cartão crescia e a grade de emojis
+                pulava, e o próximo toque caía no emoji errado. */}
+            <button
+              className="senha-apagar"
+              onClick={() => setSenhaDigitada(prev => prev.slice(0, -1))}
+              style={{ visibility: senhaDigitada.length > 0 ? 'visible' : 'hidden' }}
+              aria-hidden={senhaDigitada.length === 0}
+              tabIndex={senhaDigitada.length > 0 ? 0 : -1}
+            >
+              <Delete size={16} strokeWidth={2} /> Apagar
+            </button>
           </div>
         </main>
       )}
